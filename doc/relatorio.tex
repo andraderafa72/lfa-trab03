@@ -1,0 +1,97 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+
+\title{Computando funções com Máquinas de Turing}
+\author{DIM0606 -- Linguagens Formais e Autômatos}
+\date{}
+
+\newcommand{\projeto}[2]{%
+  \section{#1}
+  #2
+  \subsection{Ideia da fita}
+  \subsection{Diagrama de blocos}
+  \subsection{Especificação dos blocos}
+  \subsection{Símbolos auxiliares}
+  \subsection{Número de passos}
+}
+
+\begin{document}
+\maketitle
+
+Relatório do trabalho prático de DIM0606.
+Cada seção abaixo corresponde a uma pasta de função.
+O texto de cada máquina entra quando essa função for implementada.
+
+\projeto{F1. Sucessor ímpar do dobro}{%
+  \(f \colon \mathbb{N} \to \mathbb{N}\), \(f(n) = 2n + 1\).
+}
+
+\projeto{F2. Subtração truncada}{%
+  \(f \colon \mathbb{N}^{2} \to \mathbb{N}\), \(f(m, n) = m - n\) quando \(m \geq n\), e \(0\) no caso contrário.
+}
+
+\projeto{F3. Resto da divisão por 3}{%
+  \(f \colon \mathbb{N} \to \mathbb{N}\), \(f(n) = n \bmod 3\).
+}
+
+\projeto{F4. Norma de Manhattan}{%
+  \(f \colon \mathbb{Z}^{2} \to \mathbb{N}\), \(f(x, y) = |x| + |y|\).
+}
+
+\projeto{F5. Inverso multiplicativo}{%
+  \(f \colon \mathbb{Q} \to \mathbb{Q}\), \(f(a/b) = b/a\).
+  Fora do domínio quando o numerador é \(0\).
+  A saída pode permanecer não irredutível.
+}
+
+\projeto{M1. Multiplicação}{%
+  \(f \colon \mathbb{N}^{2} \to \mathbb{N}\), \(f(m, n) = m \cdot n\).
+}
+
+\projeto{M2. Divisão inteira}{%
+  \(f \colon \mathbb{N}^{2} \to \mathbb{N}\), \(f(m, n) = \lfloor m/n \rfloor\).
+  Fora do domínio quando \(n = 0\).
+}
+
+\projeto{M3. Quadrado de um inteiro}{%
+  \(f \colon \mathbb{Z} \to \mathbb{N}\), \(f(z) = z^{2}\).
+}
+
+\projeto{M4. Logaritmo binário}{%
+  \(f \colon \mathbb{N} \to \mathbb{N}\), \(f(n) = \lfloor \log_{2} n \rfloor\).
+  Fora do domínio quando \(n = 0\).
+}
+
+\projeto{M5. Produto de racionais}{%
+  \(f \colon \mathbb{Q}^{2} \to \mathbb{Q}\),
+  \(f(p_{1}/q_{1},\, p_{2}/q_{2}) = (p_{1} \cdot p_{2}) / (q_{1} \cdot q_{2})\).
+  A saída pode permanecer não irredutível.
+}
+
+\projeto{D1. Mínimo de uma tupla de inteiros}{%
+  \(f \colon \mathbb{N}_{\mathbb{Z}} \to \mathbb{Z}\), \(f(X) = \min(X)\), com \(X\) uma tupla não vazia.
+}
+
+\projeto{D2. Projeção em uma tupla de racionais}{%
+  \(f \colon \mathbb{N}_{\mathbb{Q}} \times \mathbb{N} \to \mathbb{Q}\), \(f(X, i) = X_{i}\).
+  O índice começa em \(1\).
+  Fora do domínio quando \(i = 0\) ou \(i\) é maior que o tamanho da tupla.
+}
+
+\projeto{D3. Soma de uma tupla de racionais}{%
+  \(f \colon \mathbb{N}_{\mathbb{Q}} \to \mathbb{Q}\), soma dos elementos de uma tupla não vazia.
+  A saída pode permanecer não irredutível.
+}
+
+\projeto{D4. Soma do produto de duas tuplas de inteiros}{%
+  \(f \colon \mathbb{N}_{\mathbb{Z}} \times \mathbb{N}_{\mathbb{Z}} \to \mathbb{Z}\),
+  produto dos elementos de \(X\) somado ao produto dos elementos de \(Y\).
+  As duas tuplas são não vazias.
+}
+
+\end{document}
