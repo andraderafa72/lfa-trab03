@@ -32,14 +32,13 @@
   \end{description}
 }
 \newcommand{\fita}[1]{\texttt{#1}}
-\newcommand{\branco}{\(\square\)}
+\newcommand{\branco}{\ensuremath{\square}}
 
 \begin{document}
 \maketitle
 
 Relatório do trabalho prático de DIM0606.
-Cada seção abaixo corresponde a uma pasta de função.
-O texto de cada máquina entra quando essa função for implementada.
+Cada seção abaixo corresponde a uma das quatorze funções: F1 a F5, M1 a M5 e D1 a D4.
 
 \section{F1. Sucessor ímpar do dobro}
 \(f \colon \mathbb{N} \to \mathbb{N}\), \(f(n) = 2n + 1\).
@@ -131,19 +130,151 @@ O total é \(O\big((\min(m,n) + 1)(m + n)\big)\).
 Com \(n\) fixo, o tempo cresce linearmente em \(m\): no JFLAP, \((m, n) = (40, 1)\) leva \(264\) passos e \((80, 1)\) leva \(504\).
 Com os dois crescendo juntos, cresce de forma quadrática: \((20, 10)\) leva \(567\) passos e \((40, 20)\) leva \(1917\).
 
-\projeto{F3. Resto da divisão por 3}{%
-  \(f \colon \mathbb{N} \to \mathbb{N}\), \(f(n) = n \bmod 3\).
-}
+\section{F3. Resto da divisão por 3}
+\(f \colon \mathbb{N} \to \mathbb{N}\), \(f(n) = n \bmod 3\). A função é total.
 
-\projeto{F4. Norma de Manhattan}{%
-  \(f \colon \mathbb{Z}^{2} \to \mathbb{N}\), \(f(x, y) = |x| + |y|\).
-}
+\subsection{Ideia da fita}
+A entrada é \(1^{n+1}\) e a saída é \(1^{(n \bmod 3)+1}\).
+O comprimento da entrada é \(n+1\), então apagar três \fita{1} do fim preserva o resto dessa conta.
+Quando a fita fica com no máximo três \fita{1}, o que sobra é a codificação de \(n \bmod 3\).
+Para \(n = 0\), \(1\) e \(2\) a fita já começa com até três \fita{1} e nada é apagado.
 
-\projeto{F5. Inverso multiplicativo}{%
-  \(f \colon \mathbb{Q} \to \mathbb{Q}\), \(f(a/b) = b/a\).
-  Fora do domínio quando o numerador é \(0\).
-  A saída pode permanecer não irredutível.
-}
+\subsection{Diagrama de blocos}
+\begin{itemize}
+  \item \fita{tirar3} \(\xrightarrow{1;1,S}\) \fita{tirar3} (laço: ainda havia quatro \fita{1} ou mais);
+  \item \fita{tirar3} \(\xrightarrow{\branco;\branco,S}\) \fita{inicio} \(\xrightarrow{\sim;\sim,S}\) \fita{fim} (estado final).
+\end{itemize}
+\begin{center}
+  \includegraphics[width=0.85\linewidth]{F3/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{tirar3.jff}
+  {fita \(1^{k}\) com \(k \geq 1\); cabeça no \fita{1} mais à esquerda.}
+  {se \(k \geq 4\): fita \(1^{k-3}\), cabeça no \fita{1} mais à esquerda. Se \(k \leq 3\): fita inalterada, cabeça no branco logo à direita do último \fita{1}.}
+  {nenhum.}
+  {anda três células. Se acha branco antes do quarto \fita{1}, para ali. Senão vai ao fim, apaga os três últimos \fita{1} e volta ao início.}
+\bloco{inicio.jff}
+  {fita \(1^{k}\) com \(1 \leq k \leq 3\); cabeça no branco logo à direita.}
+  {fita inalterada; cabeça no \fita{1} mais à esquerda.}
+  {nenhum.}
+  {volta até o branco à esquerda da fita e anda uma célula para a direita.}
+
+\subsection{Símbolos auxiliares}
+Nenhum: a máquina só usa \fita{1} e o branco.
+
+\subsection{Número de passos}
+Seja \(k = n + 1\).
+O laço chama \fita{tirar3} \(\lfloor n/3 \rfloor + 1\) vezes.
+A chamada que ainda apaga vê \(k - 3i\) uns, vai ao fim e volta, custando \(2(k - 3i) + O(1)\).
+A última chamada só constata que restam no máximo três uns, e \fita{inicio} atravessa esses uns.
+A soma \(\sum_{i} 2(n + 1 - 3i)\) é \(\Theta(n^{2})\).
+No JFLAP, \(n = 10\), \(20\), \(40\) e \(80\) levam \(66\), \(191\), \(646\) e \(2351\) passos.
+Cada vez que \(n\) dobra, o número de passos é multiplicado por \(2{,}9\), depois \(3{,}4\) e depois \(3{,}6\). A razão sobe em direção a \(4\).
+
+
+\section{F4. Norma de Manhattan}
+\(f \colon \mathbb{Z}^{2} \to \mathbb{N}\), \(f(x, y) = |x| + |y|\). A função é total.
+
+\subsection{Ideia da fita}
+A entrada é \(\pm 1^{|x|}\#\pm 1^{|y|}\) e a saída é \(1^{|x|+|y|+1}\).
+Trocar cada sinal por \fita{1} produz \(1^{|x|+1}\#1^{|y|+1}\).
+O \fita{juntar} da F1 cola os dois blocos e apaga um \fita{1}, ficando \(1^{|x|+|y|+2}\), um a mais do que a codificação da soma.
+\fita{tirar\_um} apaga esse \fita{1} que sobrou.
+O zero é o sinal sozinho: \(+\#+\) vira \fita{1\#1}, depois \fita{11}, e por fim \fita{1}.
+
+\subsection{Diagrama de blocos}
+\fita{modulos} \(\xrightarrow{\sim;\sim,S}\) \fita{juntar} \(\xrightarrow{\sim;\sim,S}\) \fita{tirar\_um} \(\xrightarrow{\sim;\sim,S}\) \fita{fim} (estado final).
+\begin{center}
+  \includegraphics[width=\linewidth]{F4/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{modulos.jff}
+  {fita \(\pm 1^{|x|}\#\pm 1^{|y|}\); cabeça no primeiro sinal.}
+  {fita \(1^{|x|+1}\#1^{|y|+1}\); cabeça no \fita{1} mais à esquerda.}
+  {nenhum.}
+  {escreve \fita{1} no lugar de cada sinal e volta ao início.}
+\bloco{juntar.jff}
+  {fita \(1^{a}\#1^{b}\) com \(a + b \geq 1\); cabeça no símbolo mais à esquerda.}
+  {fita \(1^{a+b}\); cabeça no \fita{1} mais à esquerda.}
+  {nenhum.}
+  {o mesmo da F1.}
+\bloco{tirar\_um.jff}
+  {fita \(1^{k}\) com \(k \geq 2\); cabeça no \fita{1} mais à esquerda.}
+  {fita \(1^{k-1}\); cabeça no \fita{1} mais à esquerda.}
+  {nenhum.}
+  {apaga o último \fita{1} e volta ao início.}
+
+\subsection{Símbolos auxiliares}
+Nenhum: a máquina só usa \fita{1}, \fita{\#}, os sinais e o branco. Os sinais somem em \fita{modulos}.
+
+\subsection{Número de passos}
+Cada bloco atravessa a fita um número constante de vezes.
+O total é \(\Theta(|x| + |y|)\).
+No JFLAP, \((x, y) = (40, 1)\) leva \(267\) passos e \((80, 1)\) leva \(507\).
+Já \((40, 40)\) leva \(423\) passos e \((80, 80)\) leva \(823\).
+Dobrar a entrada quase dobra o número de passos.
+
+
+\section{F5. Inverso multiplicativo}
+\(f \colon \mathbb{Q} \to \mathbb{Q}\), \(f(a/b) = b/a\).
+Fora do domínio quando o numerador é \(0\): nesse caso a máquina não para.
+A saída pode permanecer não irredutível. O sinal é o mesmo da entrada, porque o denominador é positivo.
+
+\subsection{Ideia da fita}
+A entrada é \(S1^{a}/1^{b}\) com \(b \geq 1\), e a saída, quando \(a \geq 1\), é \(S1^{b}/1^{a}\).
+Os \fita{1} do denominador são marcados com \fita{Y}.
+Cada volta tira o \fita{1} do numerador que está encostado na barra, fecha o buraco deslocando o sufixo uma célula para a esquerda e escreve um \fita{1} no fim da fita.
+Depois de \(a\) voltas a fita é \(S/Y^{b}1^{a}\).
+Trocar cada \fita{/Y} por \fita{Y/} passa os \fita{Y} para a esquerda da barra, e aí eles voltam a ser \fita{1}.
+Se o sinal já é seguido da barra, o numerador é \(0\) e \fita{checar} fica num laço.
+
+\subsection{Diagrama de blocos}
+\begin{itemize}
+  \item \fita{checar} \(\xrightarrow{\sim;\sim,S}\) \fita{marcar\_den} \(\xrightarrow{\sim;\sim,S}\) \fita{mover\_um};
+  \item \fita{mover\_um} \(\xrightarrow{+;+,S}\) \fita{mover\_um} e \fita{mover\_um} \(\xrightarrow{-;-,S}\) \fita{mover\_um} (ainda há numerador);
+  \item \fita{mover\_um} \(\xrightarrow{/;/,S}\) \fita{desmarcar} \(\xrightarrow{\sim;\sim,S}\) \fita{fim} (estado final).
+\end{itemize}
+\begin{center}
+  \includegraphics[width=0.9\linewidth]{F5/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{checar.jff}
+  {fita \(S1^{a}/1^{b}\); cabeça no sinal.}
+  {se \(a \geq 1\): fita inalterada, cabeça no sinal. Se \(a = 0\): a máquina não para.}
+  {nenhum.}
+  {olha a célula à direita do sinal. Se é \fita{1}, volta ao sinal. Se é \fita{/}, reescreve essa célula sem sair do lugar.}
+\bloco{marcar\_den.jff}
+  {fita \(S1^{a}/1^{b}\) com \(a \geq 1\) e \(b \geq 1\); cabeça no sinal.}
+  {fita \(S1^{a}/Y^{b}\); cabeça no sinal.}
+  {\fita{Y} marca um \fita{1} do denominador.}
+  {percorre o denominador trocando \fita{1} por \fita{Y} e volta ao sinal.}
+\bloco{mover\_um.jff}
+  {fita \(S1^{a}/Y^{b}1^{c}\) com \(b \geq 1\); cabeça no sinal.}
+  {se \(a \geq 1\): fita \(S1^{a-1}/Y^{b}1^{c+1}\), cabeça no sinal. Se \(a = 0\): fita inalterada, cabeça na barra.}
+  {lê \fita{Y}.}
+  {apaga o \fita{1} encostado na barra, desloca o sufixo uma célula para a esquerda e escreve um \fita{1} no fim. Se a barra já está ao lado do sinal, para nela.}
+\bloco{desmarcar.jff}
+  {fita \(S/Y^{b}1^{a}\) com \(a \geq 1\) e \(b \geq 1\); cabeça na barra.}
+  {fita \(S1^{b}/1^{a}\); cabeça no sinal.}
+  {lê \fita{Y} e o converte de volta em \fita{1}.}
+  {troca \fita{/Y} por \fita{Y/} até a célula à direita da barra ser \fita{1}; depois troca os \fita{Y} por \fita{1} e volta ao sinal.}
+
+\subsection{Símbolos auxiliares}
+\fita{Y}: \fita{1} do denominador original. \fita{desmarcar} desfaz todas as marcas antes do estado final.
+
+\subsection{Número de passos}
+\fita{checar} e \fita{marcar\_den} custam \(O(a + b)\).
+\fita{mover\_um} roda \(a + 1\) vezes. Na volta em que o numerador ainda tem \(i\) uns, o sufixo tem cerca de \(b + (a - i)\) células, e deslocá-lo custa isso.
+A soma em \(i\) é \(O\big(a(a + b)\big)\).
+\fita{desmarcar} troca \(b\) pares vizinhos e volta, \(O(a + b)\).
+O total é \(\Theta\big(a(a + b)\big)\) para \(a \geq 1\).
+No JFLAP, \(5/5\), \(10/10\) e o par \(20/10\), \(10/20\) levam \(292\), \(917\), \(2337\) e \(1397\) passos.
+De \(5/5\) para \(10/10\) o tempo é multiplicado por \(3{,}1\), em direção ao \(4\) de dobrar os dois tamanhos.
+\(20/10\) custa mais que \(10/20\) porque quem manda é o número de voltas, que é o numerador.
+
 
 \section{M1. Multiplicação}
 \(f \colon \mathbb{N}^{2} \to \mathbb{N}\), \(f(m, n) = m \cdot n\). A função é total.
@@ -306,16 +437,136 @@ A multiplicação roda com \(m = n = k\) e custa \(\Theta(k^{4})\), pela conta d
 O total é \(\Theta(z^{4})\).
 No JFLAP, \(|z| = 5\), \(10\) e \(20\) levam \(1307\), \(13382\) e \(180932\) passos, quase o mesmo que a M1 com \(m = n = |z|\).
 
-\projeto{M4. Logaritmo binário}{%
-  \(f \colon \mathbb{N} \to \mathbb{N}\), \(f(n) = \lfloor \log_{2} n \rfloor\).
-  Fora do domínio quando \(n = 0\).
-}
+\section{M4. Logaritmo binário}
+\(f \colon \mathbb{N} \to \mathbb{N}\), \(f(n) = \lfloor \log_{2} n \rfloor\).
+Fora do domínio quando \(n = 0\): nesse caso a máquina não para.
 
-\projeto{M5. Produto de racionais}{%
-  \(f \colon \mathbb{Q}^{2} \to \mathbb{Q}\),
-  \(f(p_{1}/q_{1},\, p_{2}/q_{2}) = (p_{1} \cdot p_{2}) / (q_{1} \cdot q_{2})\).
-  A saída pode permanecer não irredutível.
-}
+\subsection{Ideia da fita}
+A entrada é \(1^{n+1}\).
+Para \(n \geq 1\), \fita{preparar} deixa \(1^{n}\#1\): à esquerda o valor que ainda será dividido, à direita um contador começando em \(0\).
+Enquanto esse valor tem pelo menos dois \fita{1}, \fita{metade} o troca por \(\lfloor v/2 \rfloor\) e \fita{somar1} acrescenta um ao contador.
+Quando sobra um único \fita{1}, o valor chegou a \(1\) e o contador é \(\lfloor \log_{2} n \rfloor\).
+\fita{limpar} apaga o \fita{1\#} da esquerda.
+Se a entrada é um único \fita{1}, \(n = 0\) e \fita{checar} fica num laço.
+
+\subsection{Diagrama de blocos}
+\begin{itemize}
+  \item \fita{checar} \(\xrightarrow{\sim;\sim,S}\) \fita{preparar} \(\xrightarrow{\sim;\sim,S}\) \fita{metade};
+  \item \fita{metade} \(\xrightarrow{1;1,S}\) \fita{somar1} \(\xrightarrow{\sim;\sim,S}\) \fita{metade} (a divisão deu certo);
+  \item \fita{metade} \(\xrightarrow{\branco;\branco,S}\) \fita{limpar} \(\xrightarrow{\sim;\sim,S}\) \fita{fim} (estado final).
+\end{itemize}
+\begin{center}
+  \includegraphics[width=\linewidth]{M4/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{checar.jff}
+  {fita \(1^{n+1}\); cabeça no \fita{1} mais à esquerda.}
+  {se \(n \geq 1\): fita inalterada, cabeça no \fita{1} mais à esquerda. Se \(n = 0\): a máquina não para.}
+  {nenhum.}
+  {olha a segunda célula. Se é \fita{1}, volta ao início. Se é branco, volta ao \fita{1} e reescreve essa célula sem sair do lugar.}
+\bloco{preparar.jff}
+  {fita \(1^{n+1}\) com \(n \geq 1\); cabeça no \fita{1} mais à esquerda.}
+  {fita \(1^{n}\#1\); cabeça no \fita{1} mais à esquerda.}
+  {nenhum.}
+  {apaga o primeiro \fita{1} deslocando o resto para a esquerda, escreve \fita{\#1} no fim e volta ao início.}
+\bloco{metade.jff}
+  {fita \(1^{a}\#1^{c}\) com \(a \geq 1\); cabeça no \fita{1} mais à esquerda.}
+  {se \(a \geq 2\): fita \(1^{\lfloor a/2 \rfloor}\#1^{c}\), cabeça no \fita{1} mais à esquerda. Se \(a = 1\): fita inalterada, cabeça no branco logo à direita do contador.}
+  {\fita{X} é o \fita{1} que fica em cada par; \fita{Z} é o \fita{1} descartado.}
+  {se a segunda célula é \fita{\#}, vai ao fim e para no branco. Senão marca pares \fita{XZ}; um \fita{1} solto no fim também vira \fita{Z}. Apaga os \fita{Z}, fecha o buraco, troca \fita{X} por \fita{1} e volta ao início.}
+\bloco{somar1.jff}
+  {fita \(1^{a}\#1^{c}\) com \(a \geq 1\); cabeça no \fita{1} mais à esquerda.}
+  {fita \(1^{a}\#1^{c+1}\); cabeça no \fita{1} mais à esquerda.}
+  {nenhum.}
+  {escreve um \fita{1} no fim do contador e volta ao início.}
+\bloco{limpar.jff}
+  {fita \(1\#1^{c}\); cabeça no branco logo à direita do contador.}
+  {fita \(1^{c}\); cabeça no \fita{1} mais à esquerda.}
+  {nenhum.}
+  {apaga o \fita{1} do valor e o \fita{\#}, deslocando o contador para o início.}
+
+\subsection{Símbolos auxiliares}
+\fita{X}: \fita{1} preservado na divisão por dois. \fita{Z}: \fita{1} descartado.
+Os dois só existem dentro de \fita{metade}, que os apaga antes de sair.
+
+\subsection{Número de passos}
+Uma divisão de um valor com \(a\) uns cria cerca de \(a/2\) marcas \fita{Z}, e cada marca desloca o sufixo.
+Essa divisão custa \(O(a^{2})\).
+Os valores divididos são \(n\), \(\lfloor n/2 \rfloor\), \(\lfloor n/4 \rfloor\), \ldots, e a soma dos quadrados é \(\Theta(n^{2})\).
+No JFLAP, \(n = 10\), \(20\), \(40\) e \(80\) levam \(502\), \(1288\), \(3836\) e \(12906\) passos.
+Cada vez que \(n\) dobra, o número de passos é multiplicado por \(2{,}6\), depois \(3{,}0\) e depois \(3{,}4\). A razão sobe em direção a \(4\).
+
+\section{M5. Produto de racionais}
+\(f \colon \mathbb{Q}^{2} \to \mathbb{Q}\),
+\(f(p_{1}/q_{1},\, p_{2}/q_{2}) = (p_{1} \cdot p_{2}) / (q_{1} \cdot q_{2})\).
+A função é total. A saída pode permanecer não irredutível.
+O zero sai com sinal \fita{+} e numerador vazio, e o denominador é o produto dos denominadores: \(0/2\) é \fita{+/11}.
+
+\subsection{Ideia da fita}
+A entrada é \(S_{1}1^{a}/1^{b}\#S_{2}1^{c}/1^{d}\), com \(b, d \geq 1\).
+\(P\) é \fita{+} quando \(a = 0\), \(c = 0\) ou os sinais são iguais, e \fita{-} quando os sinais diferem e os dois numeradores são positivos.
+\begin{enumerate}
+  \item \fita{extrair} apaga a entrada e monta \(P\,|\,1^{b+1}\#1^{d+1}\,|\,1^{a+1}\#1^{c+1}\).
+        Numerador vazio vira o natural \(0\), um único \fita{1}. A cabeça fica no primeiro \fita{1} do par da direita.
+  \item A multiplicação da M1 roda nesse sufixo. A parede \fita{|} está colada no primeiro \fita{1}.
+        \fita{preparar} apaga esse \fita{1} e abre um branco, e é esse branco que segura a varredura para a esquerda: a parede e tudo à esquerda dela ficam intactos.
+        \fita{limpar\_args} apaga os argumentos no lugar, então o buraco entre a parede e o resultado tem vários brancos, e a cabeça para no primeiro \fita{1} de \(1^{ac+1}\).
+  \item \fita{guardar} troca os dois lados da parede da direita: \(P\,|\,1^{ac+1}\,|\,1^{b+1}\#1^{d+1}\), cabeça no primeiro \fita{1} do par da direita.
+  \item A mesma multiplicação, com os mesmos arquivos de bloco, calcula \(1^{bd+1}\).
+  \item \fita{formatar} tira um \fita{1} de cada natural e escreve \(P\,1^{ac}/1^{bd}\).
+        Produto nulo fica \fita{+/}\(1^{bd}\).
+\end{enumerate}
+
+\subsection{Diagrama de blocos}
+\begin{itemize}
+  \item \fita{extrair} \(\xrightarrow{\sim;\sim,S}\) \fita{preparar} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x};
+  \item \fita{pular\_x} \(\xrightarrow{1;X,S}\) \fita{somar\_n} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x};
+  \item \fita{pular\_x} \(\xrightarrow{\#;\#,S}\) \fita{limpar\_args} \(\xrightarrow{\sim;\sim,S}\) \fita{guardar};
+  \item \fita{guardar} \(\xrightarrow{\sim;\sim,S}\) \fita{preparar2} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x2};
+  \item \fita{pular\_x2} \(\xrightarrow{1;X,S}\) \fita{somar\_n2} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x2};
+  \item \fita{pular\_x2} \(\xrightarrow{\#;\#,S}\) \fita{limpar2} \(\xrightarrow{\sim;\sim,S}\) \fita{formatar} \(\xrightarrow{\sim;\sim,S}\) \fita{fim} (estado final).
+\end{itemize}
+\fita{preparar2}, \fita{pular\_x2}, \fita{somar\_n2} e \fita{limpar2} são os mesmos quatro arquivos da primeira multiplicação.
+\begin{center}
+  \includegraphics[width=\linewidth]{M5/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{extrair.jff}
+  {fita \(S_{1}1^{a}/1^{b}\#S_{2}1^{c}/1^{d}\); cabeça no sinal.}
+  {fita \(P\,|\,1^{b+1}\#1^{d+1}\,|\,1^{a+1}\#1^{c+1}\); cabeça no primeiro \fita{1} do par da direita.}
+  {\fita{=} marca o fim da entrada enquanto ela é copiada; \fita{Y} é a célula em cópia; \fita{X} é a célula já copiada.}
+  {decide \(P\) e o escreve na primeira célula; copia os dois denominadores e os dois numeradores para a direita, cada um com um \fita{1} a mais, separados por \fita{\#} e com a parede no meio; apaga a entrada original.}
+\bloco{preparar.jff, pular\_x.jff, somar\_n.jff, limpar\_args.jff}
+  {as mesmas da M1, sobre o sufixo à direita da parede.}
+  {as mesmas da M1. \fita{limpar\_args} deixa a cabeça no primeiro \fita{1} do resultado, com os argumentos apagados virando brancos à esquerda dele.}
+  {\fita{X} e \fita{Y}, como na M1.}
+  {os mesmos da M1. O branco aberto por \fita{preparar} impede que a varredura passe da parede.}
+\bloco{guardar.jff}
+  {fita \(P\,|\,1^{b+1}\#1^{d+1}\,|\,\square^{+}1^{ac+1}\); cabeça no primeiro \fita{1} do resultado.}
+  {fita \(P\,|\,1^{ac+1}\,|\,1^{b+1}\#1^{d+1}\); cabeça no primeiro \fita{1} do par da direita.}
+  {\fita{A} marca um \fita{1} do resultado; \fita{Y} é a célula do par do meio em cópia; \fita{C} é a célula já copiada.}
+  {marca o resultado, copia o par do meio para o fim, apaga a origem dessa cópia e a parede da direita, puxa o resultado para junto da parede da esquerda e reabre a parede antes do par copiado.}
+\bloco{formatar.jff}
+  {fita \(P\,|\,1^{ac+1}\,|\,\square^{+}1^{bd+1}\); cabeça no primeiro \fita{1} do denominador.}
+  {fita \(P\,1^{ac}/1^{bd}\); cabeça no sinal. Se \(ac = 0\), o numerador fica vazio.}
+  {nenhum.}
+  {fecha o buraco, apaga o primeiro \fita{1} do numerador e o último \fita{1} do denominador, apaga a primeira parede e troca a que sobra por \fita{/}.}
+
+\subsection{Símbolos auxiliares}
+\fita{|}: parede. Segura a varredura da M1 e separa o que já foi calculado do par que ainda vai ser multiplicado. \fita{formatar} é quem a apaga.
+\fita{=}, \fita{X} e \fita{Y} só existem dentro de \fita{extrair}.
+\fita{A}, \fita{C} e \fita{Y} só existem dentro de \fita{guardar}.
+No laço da M1, \fita{X} e \fita{Y} são os mesmos da M1 e somem antes de o bloco devolver a cabeça.
+
+\subsection{Número de passos}
+As duas multiplicações custam \(\Theta(a^{2}c^{2})\) e \(\Theta(b^{2}d^{2})\), pela conta da M1.
+\fita{extrair} copia quatro trechos unários e custa \(O((a+b+c+d)^{2})\).
+\fita{guardar} copia o par de denominadores e puxa um resultado de comprimento \(ac\), então custa \(O((b + d + ac)^{2})\).
+O total é \(\Theta(a^{2}c^{2} + b^{2}d^{2})\).
+No JFLAP, as duas frações iguais a \(k/k\) com \(k = 1\), \(2\), \(4\), \(8\) e \(16\) levam \(1989\), \(3835\), \(10923\), \(49099\) e \(345099\) passos.
+Cada vez que \(k\) dobra, o número de passos é multiplicado por \(1{,}9\), depois \(2{,}8\), depois \(4{,}5\) e depois \(7{,}0\). A razão sobe em direção a \(16\), que é o fator de \(k^{4}\).
 
 \section{D1. Mínimo de uma tupla de inteiros}
 \(f \colon \mathbb{N}_{\mathbb{Z}} \to \mathbb{Z}\), \(f(X) = \min(X)\), com \(X\) uma tupla não vazia. A função é total.
@@ -432,15 +683,191 @@ A última chamada de \fita{tirar\_i} e o \fita{extrair\_primeiro} custam \(O(L)\
 O total é \(O(i \cdot L)\). Como \(i\) não passa do tamanho da tupla, que é menor que \(L\), o pior caso é \(O(L^{2})\).
 No JFLAP, a tupla com quatro elementos \(+1/1\) e \(i = 4\) leva \(173\) passos. Com oito elementos e \(i = 8\), leva \(529\).
 
-\projeto{D3. Soma de uma tupla de racionais}{%
-  \(f \colon \mathbb{N}_{\mathbb{Q}} \to \mathbb{Q}\), soma dos elementos de uma tupla não vazia.
-  A saída pode permanecer não irredutível.
-}
+\section{D3. Soma de uma tupla de racionais}
+\(f \colon \mathbb{N}_{\mathbb{Q}} \to \mathbb{Q}\), soma dos elementos de uma tupla não vazia.
+A função é total. A saída pode permanecer não irredutível.
+O zero sai com sinal \fita{+} e numerador vazio, e o denominador é o produto dos denominadores daquela soma: \(1/2 + (-1/2)\) é \fita{+/1111}.
 
-\projeto{D4. Soma do produto de duas tuplas de inteiros}{%
-  \(f \colon \mathbb{N}_{\mathbb{Z}} \times \mathbb{N}_{\mathbb{Z}} \to \mathbb{Z}\),
-  produto dos elementos de \(X\) somado ao produto dos elementos de \(Y\).
-  As duas tuplas são não vazias.
-}
+\subsection{Ideia da fita}
+A entrada é \(q_{1}\#q_{2}\#\cdots\#q_{t}\). Um elemento só já é a resposta.
+Com dois ou mais, a soma dobra à esquerda: \(a/b + c/d = (ad + cb)/(bd)\), sem simplificar.
+O sinal de \(ad\) é o da primeira fração e o de \(cb\) é o da segunda. Módulo zero não entra na conta do sinal. Sinais iguais somam os módulos; sinais diferentes cancelam um \fita{1} de cada lado. Os dois módulos vazios viram \fita{+}.
+\begin{enumerate}
+  \item \fita{conta} olha o que vem depois da fração acumulada. Se é \fita{\#}, a cabeça para nele. Se a fita acabou, a cabeça volta ao sinal e a máquina termina.
+  \item \fita{isolar} leva o par da frente para o fim, atrás de uma parede: \(F_{1}\#F_{2}\#\text{cauda}\) vira \(\text{cauda}\,|\,F_{1}\#F_{2}\). Sem cauda, a fita fica \fita{|}\(F_{1}\#F_{2}\). O \fita{\#} que abria a cauda é consumido.
+  \item \fita{decompor} guarda os dois sinais e troca o corpo do par por três pares de naturais, o da direita pronto para a M1:
+        \(1^{a+1}\#1^{d+1}\), depois \(1^{c+1}\#1^{b+1}\), depois \(1^{b+1}\#1^{d+1}\).
+        Numerador vazio entra como o natural \(0\), um único \fita{1}.
+  \item Três passagens da M1, da direita para a esquerda. A parede fica colada no primeiro \fita{1} e \fita{preparar} abre o branco que segura a varredura, como na M5.
+        Entre as duas primeiras, \fita{estacionar} tira o \fita{1} do \(+1\) e leva para o fim o par que ainda contém \fita{\#}, atrás de uma parede nova.
+        Um resultado de um único \fita{1} vira região vazia, duas paredes coladas.
+        No fim: \(\text{cauda}\,|\,P_{1}P_{2}\,|\,1^{bd}\,|\,1^{|c|b}\,|\,1^{|a|d}\).
+  \item \fita{aparar} só tira o \(+1\) da terceira multiplicação e devolve a cabeça a \(P_{1}\).
+  \item \fita{somar} junta os dois produtos cruzados e reescreve \fita{|}\(S\,1^{\mathrm{mag}}/1^{bd}\). Soma nula fica \fita{|+/}\(1^{bd}\).
+  \item \fita{repor} apaga a parede se ela é o primeiro símbolo. Se há cauda, a fração passa para a frente e a cauda volta depois de um \fita{\#}. A cabeça fica no sinal. Volta para \fita{conta}.
+\end{enumerate}
+\fita{+1/1} sozinho permanece. \fita{+1/1\#+1/1} vira \fita{+11/1}. \fita{+1/11\#+1/111} vira \fita{+11111/111111}. \fita{+1/11\#+1/11} vira \fita{+1111/1111}.
+
+\subsection{Diagrama de blocos}
+\begin{itemize}
+  \item \fita{conta} \(\xrightarrow{+;+,S}\) \fita{fim} e \fita{conta} \(\xrightarrow{-;-,S}\) \fita{fim};
+  \item \fita{conta} \(\xrightarrow{\#;\#,S}\) \fita{isolar} \(\xrightarrow{\sim;\sim,S}\) \fita{decompor} \(\xrightarrow{\sim;\sim,S}\) \fita{preparar};
+  \item \fita{preparar} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x} \(\xrightarrow{1;X,S}\) \fita{somar\_n} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x};
+  \item \fita{pular\_x} \(\xrightarrow{\#;\#,S}\) \fita{limpar\_args} \(\xrightarrow{\sim;\sim,S}\) \fita{est};
+  \item a segunda passagem repete os mesmos quatro arquivos (\fita{preparar2}, \fita{pular\_x2}, \fita{somar\_n2}, \fita{limpar2}) e volta a \fita{est};
+  \item a terceira (\fita{preparar3}, \fita{pular\_x3}, \fita{somar\_n3}, \fita{limpar3}) segue para \fita{aparar} \(\xrightarrow{\sim;\sim,S}\) \fita{somar} \(\xrightarrow{\sim;\sim,S}\) \fita{repor} \(\xrightarrow{\sim;\sim,S}\) \fita{conta}.
+\end{itemize}
+\begin{center}
+  \includegraphics[width=\linewidth]{D3/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{conta.jff}
+  {uma fração, talvez seguida de \fita{\#} e do resto da tupla; cabeça no sinal.}
+  {se há \fita{\#} depois do denominador, cabeça nesse \fita{\#}. Senão, fita inalterada e cabeça no sinal.}
+  {nenhum.}
+  {atravessa a fração. No \fita{\#}, para. No branco, volta até o sinal.}
+\bloco{isolar.jff}
+  {fita \(F_{1}\#F_{2}\) ou \(F_{1}\#F_{2}\#\text{cauda}\); cabeça no \fita{\#} entre \(F_{1}\) e \(F_{2}\).}
+  {fita \(\text{cauda}\,|\,F_{1}\#F_{2}\), ou \fita{|}\(F_{1}\#F_{2}\) se não há cauda; cabeça no sinal de \(F_{1}\).}
+  {\fita{a}, \fita{b}, \fita{c}, \fita{d} e \fita{e} marcam \fita{+}, \fita{-}, \fita{1}, \fita{\#} e \fita{/} na cópia; \fita{Y} é a célula em cópia; \fita{X} é a célula já copiada.}
+  {copia \(F_{1}\#F_{2}\) para o fim, apaga o original, apaga o \fita{\#} que sobrou na frente quando havia cauda, abre a parede antes da cópia e desfaz as marcas.}
+\bloco{decompor.jff}
+  {fita \(\text{cauda}\,|\,F_{1}\#F_{2}\); cabeça no sinal de \(F_{1}\). Nada à direita do par.}
+  {fita \(\text{cauda}\,|\,P_{1}P_{2}\,|\,1^{a+1}\#1^{d+1}\,|\,1^{c+1}\#1^{b+1}\,|\,1^{b+1}\#1^{d+1}\); cabeça no primeiro \fita{1} do par da direita.}
+  {\fita{=} marca o fim do par original; \fita{Y} é a célula em cópia; \fita{q} e \fita{r} guardam os dois sinais; \fita{Z} marca o corpo que será apagado.}
+  {escreve os três pares à direita, copiando \(b\) e \(d\) duas vezes e restaurando a origem; apaga o corpo das duas frações e o \fita{=}, e deixa os sinais encostados.}
+\bloco{preparar.jff, pular\_x.jff, somar\_n.jff, limpar\_args.jff}
+  {as mesmas da M1, sobre o sufixo à direita da parede.}
+  {as mesmas da M1. \fita{limpar\_args} deixa a cabeça no primeiro \fita{1} de \(1^{mn+1}\), com um buraco de brancos entre a parede e esse resultado.}
+  {\fita{X} e \fita{Y}, como na M1.}
+  {os mesmos da M1. O branco aberto por \fita{preparar} impede que a varredura passe da parede.}
+\bloco{estacionar.jff}
+  {depois de \fita{limpar\_args}: o resultado \(1^{mn+1}\) no fim, com o buraco de brancos à esquerda, e à esquerda da parede um par que ainda tem \fita{\#}; cabeça no primeiro \fita{1} do resultado.}
+  {o \(+1\) já foi tirado e esse par está no fim, atrás de uma parede nova; cabeça no primeiro \fita{1} dele. Resultado \(0\) fica como duas paredes coladas.}
+  {\fita{A} é a parede à esquerda do par; \fita{B} é a parede à direita; \fita{c} e \fita{d} marcam \fita{1} e \fita{\#} na cópia; \fita{Y} e \fita{X} são a célula em cópia e a já copiada.}
+  {fecha o buraco, apaga um \fita{1}, copia o par do \fita{\#} mais à direita para o fim, apaga o original e a parede que o fechava, e abre uma parede antes da cópia.}
+\bloco{aparar.jff}
+  {a terceira multiplicação já limpa, cabeça no primeiro \fita{1} de \(1^{mn+1}\).}
+  {o \(+1\) foi tirado; cabeça no sinal \(P_{1}\).}
+  {nenhum.}
+  {fecha o buraco, apaga um \fita{1} e volta ao primeiro sinal depois da parede da esquerda.}
+\bloco{somar.jff}
+  {fita \(\text{cauda}\,|\,P_{1}P_{2}\,|\,1^{bd}\,|\,1^{|c|b}\,|\,1^{|a|d}\); cabeça em \(P_{1}\). Um produto cruzado pode ser a região vazia.}
+  {fita \(\text{cauda}\,|\,S\,1^{\mathrm{mag}}/1^{bd}\); cabeça na parede. Magnitude vazia sai \fita{|+/}\(1^{bd}\).}
+  {\fita{X} marca o denominador já copiado; \fita{c} é essa cópia.}
+  {sinais iguais apagam a parede entre os dois produtos. Sinais diferentes apagam um \fita{1} de cada lado até um lado acabar; o sinal é o do lado que sobrou, ou \fita{+} se os dois acabam. O denominador vai para o fim e a barra entra na frente dele.}
+\bloco{repor.jff}
+  {fita \(\text{cauda}\,|\,S\,1^{\mathrm{mag}}/1^{bd}\), ou só a fração com a parede na frente; cabeça na parede.}
+  {fita \(S\,1^{\mathrm{mag}}/1^{bd}\#\text{cauda}\), ou a fração sem parede se não há cauda; cabeça no sinal.}
+  {\fita{W} marca a parede; \fita{a}, \fita{b}, \fita{c}, \fita{d} e \fita{e} marcam a cópia da cauda; \fita{Y} e \fita{X} são a célula em cópia e a já copiada.}
+  {sem cauda, apaga a parede. Com cauda, copia a cauda para o fim, apaga a original e a parede, e abre um \fita{\#} entre a fração e a cópia.}
+
+\subsection{Símbolos auxiliares}
+\fita{|}: parede. Segura a varredura da M1 e separa a cauda, os sinais e os valores já calculados.
+\fita{a}, \fita{b}, \fita{c}, \fita{d}, \fita{e}: cópia temporária de \fita{+}, \fita{-}, \fita{1}, \fita{\#} e \fita{/}.
+\fita{Y}: célula que está sendo copiada. \fita{X}: célula cuja cópia já foi para o fim.
+\fita{=}: fim do par original enquanto \fita{decompor} emite os naturais.
+\fita{q} e \fita{r}: os dois sinais, enquanto o corpo é apagado. \fita{Z}: corpo a apagar.
+\fita{A} e \fita{B}: as duas paredes do par que \fita{estacionar} muda de lugar.
+No laço da M1, \fita{X} e \fita{Y} são os da M1 e somem antes de o bloco devolver a cabeça.
+
+\subsection{Número de passos}
+Cada volta faz três multiplicações da M1. Com \(t\) frações são \(t - 1\) voltas, e os operandos crescem com o produto dos denominadores.
+O custo de uma volta é o da M1 nos três pares, \(\Theta(a^{2}d^{2} + c^{2}b^{2} + b^{2}d^{2})\), mais a cópia do par, que é quadrática no tamanho dele.
+No JFLAP, \fita{+1/1} sozinho leva \(12\) passos. Duas, três e quatro cópias de \fita{+1/1} levam \(3968\), \(9573\) e \(17415\) passos.
+\fita{+1/1\#+1/1}, \fita{+11/1\#+11/1} e \fita{+1111/1\#+1111/1} levam \(3968\), \(5348\) e \(8720\) passos.
+\fita{+1/11\#+1/111} leva \(7864\) e \fita{+1/11\#-1/11} leva \(6274\).
+
+
+\section{D4. Soma do produto de duas tuplas de inteiros}
+\(f \colon \mathbb{N}_{\mathbb{Z}} \times \mathbb{N}_{\mathbb{Z}} \to \mathbb{Z}\),
+produto dos elementos de \(X\) somado ao produto dos elementos de \(Y\).
+As duas tuplas são não vazias. A função é total.
+Na fita, \fita{\#\#} separa as tuplas e \fita{\#} continua separando os elementos.
+\(X = (+1, -2)\) e \(Y = (+2, 0)\) é \fita{+1\#-11\#\#+11\#+}, e o resultado é \fita{-11}.
+Zero vezes qualquer inteiro é \fita{+}. Fora isso o sinal é \fita{-} quando a quantidade de sinais \fita{-} é ímpar, e a magnitude é o produto dos módulos.
+
+\subsection{Ideia da fita}
+O acumulador começa sendo o primeiro elemento. Cada volta olha só o que vem depois dele.
+\begin{enumerate}
+  \item \fita{seguir} não apaga nada. Se vem outro elemento, a cabeça para no sinal dele.
+        Se vem \fita{\#\#}, para no primeiro \fita{\#}. Se a fita acabou, para no branco da direita.
+  \item No outro elemento, \fita{prep} multiplica os dois inteiros.
+        Se um módulo é \(0\), o par inteiro vira \fita{+} e o resto da fita não sai do lugar.
+        Senão o sufixo, inclusive o \fita{\#} ou \fita{\#\#} que o abre, é estacionado atrás de uma parede e o par vai para o fim.
+        \fita{+11\#+1\#\#-1} fica \fita{\#\#-1|+11\#+1}.
+        A parede da esquerda, se já existir, protege o produto da primeira tupla.
+        A M1 calcula o produto e \fita{fmt} devolve o inteiro. \fita{repor} cola o sufixo de novo depois do resultado: \fita{+11\#\#-1}.
+  \item No \fita{\#\#}, \fita{estacionar} troca \fita{P\#\#Y\ldots} por \fita{P|Y\ldots} e devolve a cabeça ao sinal de \(Y\).
+        O mesmo \fita{seguir} dobra a segunda tupla, porque o \fita{\#\#} já foi consumido.
+  \item No branco, os dois produtos estão em \(S_{1}1^{m}|S_{2}1^{n}\).
+        \fita{somar} concatena os \fita{1} se os sinais são iguais, e cancela um \fita{1} de cada lado se são diferentes.
+        Magnitude vazia vira \fita{+}, nunca um \fita{-} sozinho.
+\end{enumerate}
+\((-1)\cdot(-1) + (1)\) é \fita{-1\#-1\#\#+1} e sai \fita{+11}. \fita{+\#\#+} sai \fita{+}.
+
+\subsection{Diagrama de blocos}
+\begin{itemize}
+  \item \fita{seguir} \(\xrightarrow{+;+,S}\) \fita{prep} e \(\xrightarrow{-;-,S}\) \fita{prep};
+  \item \fita{seguir} \(\xrightarrow{\#;\#,S}\) \fita{estacionar} \(\xrightarrow{\sim;\sim,S}\) \fita{seguir};
+  \item \fita{seguir} \(\xrightarrow{\branco;\branco,S}\) \fita{somar} \(\xrightarrow{\sim;\sim,S}\) \fita{fim} (estado final);
+  \item \fita{prep} \(\xrightarrow{+;+,S}\) \fita{seguir} (um dos fatores era zero);
+  \item \fita{prep} \(\xrightarrow{1;1,S}\) \fita{preparar} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x};
+  \item \fita{pular\_x} \(\xrightarrow{1;X,S}\) \fita{somar\_n} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x};
+  \item \fita{pular\_x} \(\xrightarrow{\#;\#,S}\) \fita{limpar} \(\xrightarrow{\sim;\sim,S}\) \fita{fmt} \(\xrightarrow{\sim;\sim,S}\) \fita{repor} \(\xrightarrow{\sim;\sim,S}\) \fita{seguir}.
+\end{itemize}
+\begin{center}
+  \includegraphics[width=\linewidth]{D4/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{seguir.jff}
+  {fita com um inteiro acumulado; cabeça no sinal dele.}
+  {fita inalterada. Cabeça no sinal do próximo elemento, no primeiro \fita{\#} de \fita{\#\#}, ou no branco da direita.}
+  {nenhum.}
+  {passa os \fita{1} do acumulado. Um \fita{\#} seguido de sinal é outro elemento; \fita{\#\#} é o fim da primeira tupla; branco é o fim da fita.}
+\bloco{estacionar.jff}
+  {fita \(P\#\#\mathit{resto}\); cabeça no primeiro \fita{\#}.}
+  {fita \(P|\mathit{resto}\); cabeça no sinal de \(\mathit{resto}\).}
+  {nenhum.}
+  {troca o primeiro \fita{\#} por \fita{|} e apaga o segundo, puxando o resto uma célula.}
+\bloco{preparar\_mult.jff}
+  {fita \(\mathit{prefixo}\,S_{1}1^{m}\#S_{2}1^{n}\,\mathit{sufixo}\); cabeça no sinal de \(S_{2}\). O prefixo pode terminar numa parede.}
+  {se \(m = 0\) ou \(n = 0\): o par vira \fita{+}, cabeça nesse \fita{+}. Senão: o sufixo fica à esquerda de uma parede e o fim da fita é \(Q\,|\,1^{m+1}\#1^{n+1}\), cabeça no primeiro \fita{1}. \(Q\) é o sinal do produto.}
+  {\fita{Y} é a célula em cópia e \fita{X} a já copiada; \fita{a}, \fita{b}, \fita{c} e \fita{d} são a cópia marcada de \fita{+}, \fita{-}, \fita{1} e \fita{\#}; \fita{=} separa o par dos naturais; \fita{Z} e \fita{Q} só aparecem ao apagar um par nulo.}
+  {no zero, marca o resto do par e o apaga. Nos dois fatores positivos em módulo, copia o par para o fim, traz o sufixo para a esquerda da parede e reescreve o par como sinal e dois naturais, no formato da M1.}
+\bloco{preparar.jff, pular\_x.jff, somar\_n.jff, limpar\_args.jff}
+  {as mesmas da M1, sobre o sufixo à direita da parede da M1.}
+  {as mesmas da M1. O branco aberto por \fita{preparar} segura a varredura, então a parede e o que está à esquerda dela ficam intactos.}
+  {\fita{X} e \fita{Y}, como na M1.}
+  {os mesmos da M1.}
+\bloco{formatar\_int.jff}
+  {fita \(Q\,|\,\square^{+}1^{mn+1}\), com qualquer coisa à esquerda de \(Q\); cabeça no primeiro \fita{1} do resultado.}
+  {fita \(Q\,1^{mn}\); cabeça em \(Q\). O que está à esquerda de \(Q\) não muda.}
+  {\fita{A} marca o primeiro \fita{1} enquanto o buraco é fechado; \fita{q} marca \(Q\) enquanto a parede é apagada.}
+  {fecha o buraco, tira um \fita{1} e apaga a parede da M1.}
+\bloco{repor.jff}
+  {fita \(\mathit{protegido}\,\mathit{sufixo}\,|\,Q\,1^{mn}\); cabeça em \(Q\).}
+  {fita \(\mathit{protegido}\,Q\,1^{mn}\,\mathit{sufixo}\); cabeça em \(Q\). A parede imediatamente à esquerda de \(Q\) some. Uma parede mais à esquerda fica.}
+  {\fita{W} marca a parede que vai sair; \fita{C} é célula do sufixo já copiada; \fita{Y} é a célula em cópia; \fita{q} marca \(Q\) enquanto o sufixo é puxado.}
+  {copia o sufixo para o fim e apaga a origem junto com a parede.}
+\bloco{somar.jff}
+  {fita \(S_{1}1^{m}|S_{2}1^{n}\); cabeça no branco da direita.}
+  {fita do inteiro \(S_{1}1^{m} + S_{2}1^{n}\); cabeça no sinal. Se a magnitude fica vazia, o sinal é \fita{+}.}
+  {nenhum.}
+  {sinais iguais: apaga a parede e o segundo sinal, e os \fita{1} ficam juntos. Sinais diferentes: apaga um \fita{1} de cada lado até um lado acabar; o sinal é o do lado que sobrou.}
+
+\subsection{Símbolos auxiliares}
+\fita{|}: parede. Separa o produto já fechado do que ainda vai ser multiplicado, e também o sufixo estacionado do par ativo. \fita{estacionar} escreve a primeira. \fita{repor} e \fita{somar} apagam as que sobram.
+\fita{X} e \fita{Y} na multiplicação são os da M1.
+Dentro de \fita{prep}, \fita{fmt} e \fita{repor}, as marcas da cópia somem antes de o bloco devolver a cabeça.
+
+\subsection{Número de passos}
+Cada produto de módulos \(m\) e \(n\) custa \(\Theta(m^{2}n^{2})\), pela conta da M1.
+Estacionar o sufixo e recolocá-lo custa \(O((m + n + s)^{2})\), em que \(s\) é o tamanho do que ainda está à direita.
+Uma tupla de \(t\) elementos faz \(t - 1\) produtos, e os módulos crescem com a multiplicação.
+No JFLAP, o produto \(k \cdot k\) somado a zero, com \(k = 1\), \(2\), \(4\) e \(8\), leva \(1080\), \(1875\), \(4833\) e \(20421\) passos.
+Cada vez que \(k\) dobra, o número de passos é multiplicado por \(1{,}7\), depois \(2{,}6\) e depois \(4{,}2\). A razão sobe em direção a \(16\).
 
 \end{document}

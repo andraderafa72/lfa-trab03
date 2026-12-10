@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--Created with JFLAP 7.1.--><structure>
+	<type>turing</type>
+	<automaton>
+		<!--The list of states.-->
+		<state id="0" name="p0">
+			<x>100.0</x>
+			<y>100.0</y>
+			<initial/>
+		</state>
+		<state id="1" name="p1">
+			<x>250.0</x>
+			<y>100.0</y>
+		</state>
+		<state id="2" name="p2">
+			<x>400.0</x>
+			<y>100.0</y>
+		</state>
+		<state id="3" name="p3">
+			<x>550.0</x>
+			<y>100.0</y>
+		</state>
+		<state id="4" name="p4">
+			<x>550.0</x>
+			<y>240.0</y>
+		</state>
+		<state id="5" name="p5">
+			<x>400.0</x>
+			<y>240.0</y>
+		</state>
+		<state id="6" name="p6">
+			<x>250.0</x>
+			<y>240.0</y>
+			<final/>
+		</state>
+		<!--The list of transitions.-->
+		<transition>
+			<from>1</from>
+			<to>1</to>
+			<read>1</read>
+			<write>1</write>
+			<move>R</move>
+		</transition>
+		<transition>
+			<from>2</from>
+			<to>2</to>
+			<read>1</read>
+			<write>1</write>
+			<move>R</move>
+		</transition>
+		<transition>
+			<from>2</from>
+			<to>3</to>
+			<read/>
+			<write/>
+			<move>L</move>
+		</transition>
+		<transition>
+			<from>3</from>
+			<to>4</to>
+			<read>1</read>
+			<write>#</write>
+			<move>R</move>
+		</transition>
+		<transition>
+			<from>1</from>
+			<to>2</to>
+			<read>#</read>
+			<write>#</write>
+			<move>R</move>
+		</transition>
+		<transition>
+			<from>5</from>
+			<to>6</to>
+			<read/>
+			<write/>
+			<move>R</move>
+		</transition>
+		<transition>
+			<from>0</from>
+			<to>1</to>
+			<read>1</read>
+			<write/>
+			<move>R</move>
+		</transition>
+		<transition>
+			<from>5</from>
+			<to>5</to>
+			<read>1</read>
+			<write>1</write>
+			<move>L</move>
+		</transition>
+		<transition>
+			<from>5</from>
+			<to>5</to>
+			<read>#</read>
+			<write>#</write>
+			<move>L</move>
+		</transition>
+		<transition>
+			<from>4</from>
+			<to>5</to>
+			<read/>
+			<write>1</write>
+			<move>L</move>
+		</transition>
+	</automaton>
+</structure>

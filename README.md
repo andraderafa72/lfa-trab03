@@ -2,9 +2,7 @@
 
 Trabalho prático de DIM0606. O enunciado é o PDF `trabalho_jflap_mt.pdf`, na pasta acima deste repositório. Cada função tem um diretório com o código dela (`F1/` a `F5/`, `M1/` a `M5/`, `D1/` a `D4/`). Dentro fica `principal.jff`, a máquina montada com blocos de construção do JFLAP 7.1. Cada bloco usado por essa função também fica nessa pasta, como um `.jff` separado. Um bloco reutilizado aparece em cada pasta que o usa, com o mesmo nome de arquivo.
 
-A máquina é determinística e tem uma única fita. O símbolo branco é o padrão do JFLAP. Símbolos auxiliares somem da fita antes do estado final.
-
-Os `principal.jff` desta etapa só abrem no JFLAP: estado inicial `q0`, estado final `q1`, sem transições. Nenhum deles calcula a função ainda.
+A máquina é determinística e tem uma única fita. O símbolo branco é o padrão do JFLAP. Símbolos auxiliares somem da fita antes do estado final. Cada `principal.jff` calcula a função da pasta.
 
 ## Codificação
 
@@ -12,9 +10,9 @@ Naturais (`n` em N): unário com `n + 1` símbolos `1`. `0` é `1`, `1` é `11`,
 
 Inteiros (`z` em Z): sinal `+` ou `-` seguido de `|z|` símbolos `1`. `0` é `+`, `1` é `+1`, `2` é `+11`, `-1` é `-1`, `-2` é `-11`.
 
-Racionais (`p/q` em Q): sinal, numerador `|p|` em unário, `/`, denominador `q` maior ou igual a 1 em unário. O zero tem sinal `+` e numerador vazio: `+/1`. `-3/2` é `-111/11`. `2/4` é `+11/1111`. Na entrada a fração pode não estar irredutível. Na saída, a forma irredutível só vale quando o enunciado da função pede. F5 e M5 aceitam fração não irredutível.
+Racionais (`p/q` em Q): sinal, numerador `|p|` em unário, `/`, denominador `q` maior ou igual a 1 em unário. O zero tem sinal `+` e numerador vazio: `+/1`. `-3/2` é `-111/11`. `2/4` é `+11/1111`. Na entrada a fração pode não estar irredutível. Na saída, a forma irredutível só vale quando o enunciado da função pede. F5, M5 e D3 aceitam fração não irredutível. Em M5 e D3 o zero pode sair sem reduzir: sinal `+`, numerador vazio e denominador igual ao produto dos denominadores. `+/11` é `0/2`.
 
-Argumentos se separam por `#`. `(3, 2)` em naturais é `1111#111`. `(-1, 0)` em inteiros é `-1#+`. `(4/2, -1/5)` em racionais é `+1111/11#-1/11111`. Uma tupla é um ou mais itens separados por `#`.
+Argumentos se separam por `#`. `(3, 2)` em naturais é `1111#111`. `(-1, 0)` em inteiros é `-1#+`. `(4/2, -1/5)` em racionais é `+1111/11#-1/11111`. Uma tupla é um ou mais itens separados por `#`. Em D4, `##` separa as duas tuplas de inteiros. `X = (+1, -2)` e `Y = (+2, 0)` é `+1#-11##+11#+`, e o resultado é `-11`.
 
 ## Cabeça e fita final
 

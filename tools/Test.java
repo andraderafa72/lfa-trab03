@@ -17,11 +17,13 @@ public class Test {
         boolean accepted; String tape; int headOffset; long steps; String error;
     }
 
-    static Result run(TuringMachine tm, String input) {
+    static Result run(TuringMachine tm, String input) { return run(tm, input, MAX_STEPS); }
+
+    static Result run(TuringMachine tm, String input, int maxSteps) {
         Result r = new Result();
         TMSimulator sim = new TMSimulator(tm);
         List<Configuration> cur = new ArrayList<>(Arrays.asList(sim.getInitialConfigurations(input)));
-        while (r.steps <= MAX_STEPS) {
+        while (r.steps <= maxSteps) {
             if (cur.isEmpty()) { r.error = "parou sem estado final"; return r; }
             if (cur.size() > 1) { r.error = "nao deterministico"; return r; }
             TMConfiguration c = (TMConfiguration) cur.get(0);
@@ -39,8 +41,47 @@ public class Test {
             cur = sim.stepConfiguration(c);
             r.steps++;
         }
-        r.error = "passou de " + MAX_STEPS + " passos";
+        r.error = "passou de " + maxSteps + " passos";
         return r;
+    }
+
+    static String rac(int num, int den) {
+        return (num < 0 ? "-" : "+") + "1".repeat(Math.abs(num)) + "/" + "1".repeat(den);
+    }
+
+    // Fora do dominio: a maquina nao pode aceitar nesse teto. Um laco verdadeiro estoura o teto.
+    static void checkLoops(String label, TuringMachine tm, String in) {
+        total++;
+        Result r = run(tm, in, 20_000);
+        if (r.accepted) {
+            failures++;
+            if (failures <= 30) System.out.println("  FALHA " + label + " deveria nao parar, aceitou [" + r.tape + "]");
+        }
+    }
+
+    static String sumRac(int[] x, int[] y) {
+        int m = x[1] * y[2], n = y[1] * x[2], den = x[2] * y[2];
+        int s, mag;
+        if (m == 0 && n == 0) { s = 1; mag = 0; }
+        else if (n == 0) { s = x[0]; mag = m; }
+        else if (m == 0) { s = y[0]; mag = n; }
+        else if (x[0] == y[0]) { s = x[0]; mag = m + n; }
+        else if (m == n) { s = 1; mag = 0; }
+        else if (m > n) { s = x[0]; mag = m - n; }
+        else { s = y[0]; mag = n - m; }
+        return rac(s < 0 ? -mag : mag, den);
+    }
+
+    static int prod(int[] xs) {
+        int p = 1;
+        for (int x : xs) p *= x;
+        return p;
+    }
+
+    static String tuple(int[] xs) {
+        String[] p = new String[xs.length];
+        for (int i = 0; i < xs.length; i++) p[i] = inte(xs[i]);
+        return String.join("#", p);
     }
 
     static String nat(int n) { return "1".repeat(n + 1); }
@@ -125,6 +166,47 @@ public class Test {
                         check("principal", p, nat(m) + "#" + nat(n), nat(Math.max(m - n, 0)));
                     break;
                 }
+                case "F3": {
+                    TuringMachine tirar3 = load(new File(dir, "tirar3.jff"));
+                    for (int n = 0; n <= 60; n++)
+                        check("principal", p, nat(n), nat(n % 3));
+                    for (int k = 4; k <= 30; k++)
+                        check("tirar3", tirar3, "1".repeat(k), "1".repeat(k - 3));
+                    break;
+                }
+                case "F4": {
+                    TuringMachine modulos = load(new File(dir, "modulos.jff"));
+                    TuringMachine tirarUm = load(new File(dir, "tirar_um.jff"));
+                    for (int x = -15; x <= 15; x++) for (int y = -15; y <= 15; y++)
+                        check("principal", p, inte(x) + "#" + inte(y), nat(Math.abs(x) + Math.abs(y)));
+                    check("modulos", modulos, "+#+", "1#1");
+                    check("modulos", modulos, "-111#+11", "1111#111");
+                    check("modulos", modulos, "+#-1", "1#11");
+                    for (int k = 2; k <= 20; k++)
+                        check("tirar_um", tirarUm, "1".repeat(k), "1".repeat(k - 1));
+                    break;
+                }
+                case "F5": {
+                    TuringMachine checar = load(new File(dir, "checar.jff"));
+                    TuringMachine marcar = load(new File(dir, "marcar_den.jff"));
+                    TuringMachine mover = load(new File(dir, "mover_um.jff"));
+                    for (int num = -6; num <= 6; num++) for (int den = 1; den <= 6; den++) {
+                        if (num == 0) continue;
+                        String in = rac(num, den);
+                        String out = (num < 0 ? "-" : "+") + "1".repeat(den) + "/" + "1".repeat(Math.abs(num));
+                        check("principal", p, in, out);
+                    }
+                    check("checar", checar, "+1/1", "+1/1");
+                    check("checar", checar, "-11/111", "-11/111");
+                    check("marcar_den", marcar, "+11/11", "+11/YY");
+                    check("marcar_den", marcar, "-1/1", "-1/Y");
+                    check("mover_um", mover, "+11/YY", "+1/YY1");
+                    check("mover_um", mover, "+1/Y", "+/Y1");
+                    checkLoops("principal numerador 0", p, "+/1");
+                    checkLoops("principal numerador 0", p, "-/11");
+                    checkLoops("checar numerador 0", checar, "+/1");
+                    break;
+                }
                 case "M2": {
                     for (int m = 0; m <= 25; m++) for (int n = 1; n <= 9; n++)
                         check("principal", p, nat(m) + "#" + nat(n), nat(m / n));
@@ -133,6 +215,77 @@ public class Test {
                 case "M3": {
                     for (int z = -20; z <= 20; z++)
                         check("principal", p, inte(z), nat(z * z));
+                    break;
+                }
+                case "M4": {
+                    TuringMachine preparar = load(new File(dir, "preparar.jff"));
+                    TuringMachine metade = load(new File(dir, "metade.jff"));
+                    TuringMachine somar1 = load(new File(dir, "somar1.jff"));
+                    for (int n = 1; n <= 40; n++)
+                        check("principal", p, nat(n), nat(31 - Integer.numberOfLeadingZeros(n)));
+                    checkLoops("principal n = 0", p, nat(0));
+                    check("preparar", preparar, "11", "1#1");
+                    check("preparar", preparar, "11111", "1111#1");
+                    check("metade", metade, "11#1", "1#1");
+                    check("metade", metade, "111#1", "1#1");
+                    check("metade", metade, "1111#1", "11#1");
+                    check("metade", metade, "11111#1", "11#1");
+                    check("metade", metade, "111111#1", "111#1");
+                    check("somar1", somar1, "1#1", "1#11");
+                    check("somar1", somar1, "11#111", "11#1111");
+                    break;
+                }
+                case "M5": {
+                    for (int s1 : new int[]{1, -1}) for (int s2 : new int[]{1, -1})
+                        for (int na = 0; na <= 3; na++) for (int nc = 0; nc <= 3; nc++)
+                            for (int nb = 1; nb <= 3; nb++) for (int nd = 1; nd <= 3; nd++) {
+                                String in = (s1 < 0 ? "-" : "+") + "1".repeat(na) + "/" + "1".repeat(nb)
+                                        + "#" + (s2 < 0 ? "-" : "+") + "1".repeat(nc) + "/" + "1".repeat(nd);
+                                boolean neg = na > 0 && nc > 0 && s1 != s2;
+                                String out = (neg ? "-" : "+") + "1".repeat(na * nc) + "/" + "1".repeat(nb * nd);
+                                check("principal", p, in, out);
+                            }
+                    break;
+                }
+                case "D3": {
+                    check("principal", p, "+1/1", "+1/1");
+                    check("principal", p, "+1/1#+1/1", "+11/1");
+                    check("principal", p, "+1/11#+1/111", "+11111/111111");
+                    check("principal", p, "+1/11#+1/11", "+1111/1111");
+                    check("principal", p, "+1/11#-1/11", "+/1111");
+                    check("principal", p, "+/1#+1/1", "+1/1");
+                    check("principal", p, "+/1#+/1", "+/1");
+                    check("principal", p, "+11/1#-1/1", "+1/1");
+                    check("principal", p, "+1/1#-11/1", "-1/1");
+                    check("principal", p, "+1/1#+1/1#+1/1", "+111/1");
+                    check("principal", p, "-1/11#+1/11#+1/1", "+1111/1111");
+                    java.util.List<int[]> fr = new java.util.ArrayList<>();
+                    for (int s : new int[]{1, -1})
+                        for (int num = 0; num <= 2; num++)
+                            for (int den = 1; den <= 2; den++)
+                                fr.add(new int[]{s, num, den});
+                    for (int[] x : fr)
+                        check("principal", p, rac(x[0] * x[1], x[2]), rac(x[0] * x[1], x[2]));
+                    for (int[] x : fr) for (int[] y : fr)
+                        check("principal", p, rac(x[0] * x[1], x[2]) + "#" + rac(y[0] * y[1], y[2]),
+                                sumRac(x, y));
+                    break;
+                }
+                case "D4": {
+                    check("principal", p, "+1##-11", "-1");
+                    check("principal", p, "+1#+#-1##+11", "+11");
+                    check("principal", p, "+1#-1##+", "-1");
+                    check("principal", p, "+##+", "+");
+                    check("principal", p, "-1#-1##+1", "+11");
+                    check("principal", p, "+1#-11##+11#+", "-11");
+                    check("principal", p, "+11#+1##-1", "+1");
+                    check("principal", p, "+111#+111#+111##+", "+" + "1".repeat(27));
+                    int[] vals = {-2, -1, 0, 1, 2};
+                    java.util.List<int[]> tups = new java.util.ArrayList<>();
+                    for (int v : vals) tups.add(new int[]{v});
+                    for (int u : vals) for (int v : vals) tups.add(new int[]{u, v});
+                    for (int[] x : tups) for (int[] y : tups)
+                        check("principal", p, tuple(x) + "##" + tuple(y), inte(prod(x) + prod(y)));
                     break;
                 }
                 case "D2": {

@@ -1,16 +1,265 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--Created with JFLAP 7.1.-->
-<structure>
-	<type>turing</type>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--Created with JFLAP 7.1.--><structure>
+	<type>turingbb</type>
 	<automaton>
-		<state id="0" name="q0">
-			<x>80.0</x>
-			<y>80.0</y>
+		<!--The list of states.-->
+		<block id="0" name="tirar3">
+			<tag>tirar3</tag>
+			<x>140.0</x>
+			<y>180.0</y>
 			<initial/>
-		</state>
-		<state id="1" name="q1">
-			<x>220.0</x>
-			<y>80.0</y>
+		</block>
+		<block id="1" name="inicio">
+			<tag>inicio</tag>
+			<x>420.0</x>
+			<y>180.0</y>
+		</block>
+		<block id="2" name="fim">
+			<tag>Machine2</tag>
+			<x>680.0</x>
+			<y>180.0</y>
 			<final/>
-		</state>
+		</block>
+		<!--The list of transitions.-->
+		<transition>
+			<from>0</from>
+			<to>0</to>
+			<read>1</read>
+			<write>1</write>
+			<move>S</move>
+		</transition>
+		<transition>
+			<from>0</from>
+			<to>1</to>
+			<read/>
+			<write/>
+			<move>S</move>
+		</transition>
+		<transition>
+			<from>1</from>
+			<to>2</to>
+			<read>~</read>
+			<write>~</write>
+			<move>S</move>
+		</transition>
+		<!--The list of automata-->
+		<inicio>
+			<!--The list of states.-->
+			<block id="0" name="i0">
+				<tag>Machine0</tag>
+				<x>100.0</x>
+				<y>150.0</y>
+				<initial/>
+			</block>
+			<block id="1" name="i1">
+				<tag>Machine1</tag>
+				<x>270.0</x>
+				<y>150.0</y>
+			</block>
+			<block id="2" name="i2">
+				<tag>Machine2</tag>
+				<x>440.0</x>
+				<y>150.0</y>
+				<final/>
+			</block>
+			<!--The list of transitions.-->
+			<transition>
+				<from>1</from>
+				<to>2</to>
+				<read/>
+				<write/>
+				<move>R</move>
+			</transition>
+			<transition>
+				<from>0</from>
+				<to>1</to>
+				<read/>
+				<write/>
+				<move>L</move>
+			</transition>
+			<transition>
+				<from>1</from>
+				<to>1</to>
+				<read>1</read>
+				<write>1</write>
+				<move>L</move>
+			</transition>
+			<!--The list of automata-->
+			<Machine0/>
+			<Machine2/>
+			<Machine1/>
+		</inicio>
+		<Machine2/>
+		<tirar3>
+			<!--The list of states.-->
+			<block id="0" name="t0">
+				<tag>Machine0</tag>
+				<x>100.0</x>
+				<y>100.0</y>
+				<initial/>
+			</block>
+			<block id="1" name="t1">
+				<tag>Machine1</tag>
+				<x>250.0</x>
+				<y>100.0</y>
+			</block>
+			<block id="2" name="t2">
+				<tag>Machine2</tag>
+				<x>400.0</x>
+				<y>100.0</y>
+			</block>
+			<block id="3" name="t3">
+				<tag>Machine3</tag>
+				<x>550.0</x>
+				<y>100.0</y>
+			</block>
+			<block id="4" name="tFim">
+				<tag>Machine4</tag>
+				<x>700.0</x>
+				<y>100.0</y>
+			</block>
+			<block id="5" name="ap1">
+				<tag>Machine5</tag>
+				<x>700.0</x>
+				<y>240.0</y>
+			</block>
+			<block id="6" name="ap2">
+				<tag>Machine6</tag>
+				<x>550.0</x>
+				<y>240.0</y>
+			</block>
+			<block id="7" name="ap3">
+				<tag>Machine7</tag>
+				<x>400.0</x>
+				<y>240.0</y>
+			</block>
+			<block id="8" name="volta">
+				<tag>Machine8</tag>
+				<x>250.0</x>
+				<y>240.0</y>
+			</block>
+			<block id="9" name="tOk">
+				<tag>Machine9</tag>
+				<x>100.0</x>
+				<y>240.0</y>
+				<final/>
+			</block>
+			<block id="10" name="tDone">
+				<tag>Machine10</tag>
+				<x>100.0</x>
+				<y>380.0</y>
+				<final/>
+			</block>
+			<!--The list of transitions.-->
+			<transition>
+				<from>0</from>
+				<to>1</to>
+				<read>1</read>
+				<write>1</write>
+				<move>R</move>
+			</transition>
+			<transition>
+				<from>6</from>
+				<to>7</to>
+				<read>1</read>
+				<write/>
+				<move>L</move>
+			</transition>
+			<transition>
+				<from>5</from>
+				<to>6</to>
+				<read>1</read>
+				<write/>
+				<move>L</move>
+			</transition>
+			<transition>
+				<from>1</from>
+				<to>10</to>
+				<read/>
+				<write/>
+				<move>S</move>
+			</transition>
+			<transition>
+				<from>3</from>
+				<to>4</to>
+				<read>1</read>
+				<write>1</write>
+				<move>R</move>
+			</transition>
+			<transition>
+				<from>8</from>
+				<to>9</to>
+				<read/>
+				<write/>
+				<move>R</move>
+			</transition>
+			<transition>
+				<from>1</from>
+				<to>2</to>
+				<read>1</read>
+				<write>1</write>
+				<move>R</move>
+			</transition>
+			<transition>
+				<from>8</from>
+				<to>8</to>
+				<read>1</read>
+				<write>1</write>
+				<move>L</move>
+			</transition>
+			<transition>
+				<from>4</from>
+				<to>4</to>
+				<read>1</read>
+				<write>1</write>
+				<move>R</move>
+			</transition>
+			<transition>
+				<from>2</from>
+				<to>10</to>
+				<read/>
+				<write/>
+				<move>S</move>
+			</transition>
+			<transition>
+				<from>7</from>
+				<to>8</to>
+				<read>1</read>
+				<write/>
+				<move>L</move>
+			</transition>
+			<transition>
+				<from>2</from>
+				<to>3</to>
+				<read>1</read>
+				<write>1</write>
+				<move>R</move>
+			</transition>
+			<transition>
+				<from>3</from>
+				<to>10</to>
+				<read/>
+				<write/>
+				<move>S</move>
+			</transition>
+			<transition>
+				<from>4</from>
+				<to>5</to>
+				<read/>
+				<write/>
+				<move>L</move>
+			</transition>
+			<!--The list of automata-->
+			<Machine8/>
+			<Machine7/>
+			<Machine9/>
+			<Machine10/>
+			<Machine0/>
+			<Machine2/>
+			<Machine1/>
+			<Machine4/>
+			<Machine3/>
+			<Machine6/>
+			<Machine5/>
+		</tirar3>
 	</automaton>
 </structure>
