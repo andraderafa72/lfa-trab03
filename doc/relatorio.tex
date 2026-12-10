@@ -5,6 +5,8 @@
 \usepackage[brazilian]{babel}
 \usepackage{amsmath,amssymb}
 \usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{../}}
 
 \title{Computando funções com Máquinas de Turing}
 \author{DIM0606 -- Linguagens Formais e Autômatos}
@@ -20,6 +22,18 @@
   \subsection{Número de passos}
 }
 
+\newcommand{\bloco}[5]{%
+  \paragraph{\texttt{#1}}
+  \begin{description}
+    \item[Pré-condição:] #2
+    \item[Pós-condição:] #3
+    \item[Símbolos auxiliares:] #4
+    \item[Funcionamento:] #5
+  \end{description}
+}
+\newcommand{\fita}[1]{\texttt{#1}}
+\newcommand{\branco}{\(\square\)}
+
 \begin{document}
 \maketitle
 
@@ -27,13 +41,95 @@ Relatório do trabalho prático de DIM0606.
 Cada seção abaixo corresponde a uma pasta de função.
 O texto de cada máquina entra quando essa função for implementada.
 
-\projeto{F1. Sucessor ímpar do dobro}{%
-  \(f \colon \mathbb{N} \to \mathbb{N}\), \(f(n) = 2n + 1\).
-}
+\section{F1. Sucessor ímpar do dobro}
+\(f \colon \mathbb{N} \to \mathbb{N}\), \(f(n) = 2n + 1\).
 
-\projeto{F2. Subtração truncada}{%
-  \(f \colon \mathbb{N}^{2} \to \mathbb{N}\), \(f(m, n) = m - n\) quando \(m \geq n\), e \(0\) no caso contrário.
-}
+\subsection{Ideia da fita}
+A entrada é \(1^{n+1}\) e a saída é a codificação de \(2n+1\), isto é, \(1^{2n+2}\).
+Como \(2n + 2 = 2(n+1)\), basta duplicar a fita:
+\begin{enumerate}
+  \item \fita{copiar}: \(1^{n+1} \Rightarrow 1^{n+1}\#1^{n+1}\);
+  \item \fita{juntar}: remove o \fita{\#}, ficando \(1^{2n+2}\).
+\end{enumerate}
+
+\subsection{Diagrama de blocos}
+\fita{copiar} \(\xrightarrow{\ \sim;\sim,S\ }\) \fita{juntar} \(\xrightarrow{\ \sim;\sim,S\ }\) \fita{fim} (estado final).
+As duas transições leem qualquer símbolo (\fita{\textasciitilde}), não escrevem nada novo e não movem a cabeça.
+\begin{center}
+  \includegraphics[width=0.75\linewidth]{F1/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{copiar.jff}
+  {fita \(1^{k}\) com \(k \geq 1\); cabeça no \fita{1} mais à esquerda.}
+  {fita \(1^{k}\#1^{k}\); cabeça no \fita{1} mais à esquerda.}
+  {\fita{X} marca um \fita{1} do original que já foi copiado.}
+  {escreve \fita{\#} no fim da fita; depois, repetidamente, troca o primeiro \fita{1} não marcado por \fita{X}, vai ao fim e escreve um \fita{1}. Quando acha o \fita{\#}, volta trocando os \fita{X} por \fita{1}.}
+\bloco{juntar.jff}
+  {fita \(1^{a}\#1^{b}\) com \(a + b \geq 1\); cabeça no símbolo mais à esquerda.}
+  {fita \(1^{a+b}\); cabeça no \fita{1} mais à esquerda.}
+  {nenhum.}
+  {troca o \fita{\#} por \fita{1}, apaga o último \fita{1} e volta ao início.}
+
+\subsection{Símbolos auxiliares}
+\fita{X}: \fita{1} já copiado (só dentro de \fita{copiar}, que o desfaz antes de sair).
+
+\subsection{Número de passos}
+Seja \(k = n + 1\) o tamanho da entrada.
+O \fita{copiar} faz \(k\) voltas. Em cada uma, a cabeça sai do último \fita{X}, anda cerca de \(k + 1\) células até o fim da cópia e volta a mesma distância, então cada volta custa \(2(k+1) + O(1)\) passos.
+A ida inicial para escrever o \fita{\#} e a passada que desfaz os \fita{X} custam \(O(k)\).
+O \fita{juntar} vai ao fim da fita de \(2k + 1\) células e volta, também \(O(k)\).
+O total é \(2k(k+1) + O(k)\), ou seja, \(\Theta(n^{2})\).
+No JFLAP, \(n = 10\), \(20\) e \(40\) levam \(362\), \(1102\) e \(3782\) passos. Cada vez que \(n\) dobra, o número de passos é multiplicado por \(3{,}0\) e depois por \(3{,}4\). A razão sobe em direção a \(4\) porque os termos lineares pesam cada vez menos.
+
+\section{F2. Subtração truncada}
+\(f \colon \mathbb{N}^{2} \to \mathbb{N}\), \(f(m, n) = m - n\) quando \(m \geq n\), e \(0\) no caso contrário. A função é total.
+
+\subsection{Ideia da fita}
+A entrada é \(1^{m+1}\#1^{n+1}\). A cada volta a máquina tira um \fita{1} do fim de \(n\) e um \fita{1} do começo de \(m\), até um dos dois acabar:
+\begin{itemize}
+  \item se \(n\) acaba primeiro (ou junto), sobra \(1^{m-n}\#\), e trocar o \fita{\#} por \fita{1} dá \(1^{m-n+1}\);
+  \item se \(m\) acaba primeiro, então \(m < n\), e o resultado é \(0\), ou seja, \fita{1}.
+\end{itemize}
+O \fita{1} de \(n\) é tirado antes do de \(m\) em cada volta. Assim, no caso \(m = n\), o \(n\) é visto vazio primeiro e a saída é \(1^{1}\), que é o \(0\).
+
+\subsection{Diagrama de blocos}
+\begin{itemize}
+  \item \fita{tirar\_n} \(\xrightarrow{1;\square,R}\) \fita{tirar\_n} (laço: a própria transição apaga o primeiro \fita{1} de \(m\));
+  \item \fita{tirar\_n} \(\xrightarrow{\#;\#,S}\) \fita{zerar} \(\xrightarrow{\sim;\sim,S}\) \fita{fim};
+  \item \fita{tirar\_n} \(\xrightarrow{\square;\square,S}\) \fita{fechar} \(\xrightarrow{\sim;\sim,S}\) \fita{fim} (estado final).
+\end{itemize}
+\begin{center}
+  \includegraphics[width=0.8\linewidth]{F2/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{tirar\_n.jff}
+  {fita \(1^{a}\#1^{b}\); cabeça no símbolo mais à esquerda.}
+  {se \(b \geq 1\): fita \(1^{a}\#1^{b-1}\), cabeça no símbolo mais à esquerda (\fita{1} se \(a \geq 1\), \fita{\#} se \(a = 0\)). Se \(b = 0\): fita inalterada, cabeça no branco logo depois do \fita{\#}.}
+  {nenhum.}
+  {vai até o fim da fita; se o último símbolo é \fita{1}, apaga e volta ao início; se é \fita{\#}, para no branco à direita dele.}
+\bloco{fechar.jff}
+  {fita \(1^{a}\#\); cabeça no branco logo depois do \fita{\#}.}
+  {fita \(1^{a+1}\); cabeça no \fita{1} mais à esquerda.}
+  {nenhum.}
+  {troca o \fita{\#} por \fita{1} e volta ao início.}
+\bloco{zerar.jff}
+  {fita \(\#1^{b}\); cabeça no \fita{\#}.}
+  {fita \fita{1}; cabeça nele.}
+  {nenhum.}
+  {troca o \fita{\#} por \fita{1}, apaga os \fita{1} à direita e volta.}
+
+\subsection{Símbolos auxiliares}
+Nenhum: a máquina só usa \fita{1}, \fita{\#} e o branco.
+
+\subsection{Número de passos}
+A fita nunca passa de \(L = m + n + 3\) células.
+O laço roda \(\min(m, n) + 1\) vezes, mais uma chamada final de \fita{tirar\_n}, e cada chamada vai ao fim da fita e volta, no máximo \(2L\) passos.
+\fita{fechar} e \fita{zerar} atravessam a fita uma vez.
+O total é \(O\big((\min(m,n) + 1)(m + n)\big)\).
+Com \(n\) fixo, o tempo cresce linearmente em \(m\): no JFLAP, \((m, n) = (40, 1)\) leva \(264\) passos e \((80, 1)\) leva \(504\).
+Com os dois crescendo juntos, cresce de forma quadrática: \((20, 10)\) leva \(567\) passos e \((40, 20)\) leva \(1917\).
 
 \projeto{F3. Resto da divisão por 3}{%
   \(f \colon \mathbb{N} \to \mathbb{N}\), \(f(n) = n \bmod 3\).
@@ -49,18 +145,166 @@ O texto de cada máquina entra quando essa função for implementada.
   A saída pode permanecer não irredutível.
 }
 
-\projeto{M1. Multiplicação}{%
-  \(f \colon \mathbb{N}^{2} \to \mathbb{N}\), \(f(m, n) = m \cdot n\).
-}
+\section{M1. Multiplicação}
+\(f \colon \mathbb{N}^{2} \to \mathbb{N}\), \(f(m, n) = m \cdot n\). A função é total.
 
-\projeto{M2. Divisão inteira}{%
-  \(f \colon \mathbb{N}^{2} \to \mathbb{N}\), \(f(m, n) = \lfloor m/n \rfloor\).
-  Fora do domínio quando \(n = 0\).
-}
+\subsection{Ideia da fita}
+A entrada é \(1^{m+1}\#1^{n+1}\) e a saída é \(1^{mn+1}\).
+\begin{enumerate}
+  \item \fita{preparar}: tira um \fita{1} de cada argumento e abre a área do resultado já valendo \(0\): \(1^{m}\#1^{n}\#1\).
+  \item Para cada \fita{1} de \(m\): marca esse \fita{1} com \fita{X} e soma \(n\) ao resultado (\fita{somar\_n}).
+        O bloco \fita{pular\_x} encontra o próximo \fita{1} ainda não usado; quando encontra o \fita{\#}, o laço termina.
+  \item \fita{limpar\_args}: apaga \(X^{m}\#1^{n}\#\), sobrando \(1^{mn+1}\).
+\end{enumerate}
+Os casos \(m = 0\) e \(n = 0\) não precisam de tratamento especial: o laço roda zero vezes, ou soma zero a cada volta.
 
-\projeto{M3. Quadrado de um inteiro}{%
-  \(f \colon \mathbb{Z} \to \mathbb{N}\), \(f(z) = z^{2}\).
-}
+\subsection{Diagrama de blocos}
+\begin{itemize}
+  \item \fita{preparar} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x};
+  \item \fita{pular\_x} \(\xrightarrow{1;X,S}\) \fita{somar\_n} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x} (laço);
+  \item \fita{pular\_x} \(\xrightarrow{\#;\#,S}\) \fita{limpar\_args} \(\xrightarrow{\sim;\sim,S}\) \fita{fim} (estado final).
+\end{itemize}
+A marcação do \fita{1} da vez com \fita{X} é feita pela própria transição que sai de \fita{pular\_x}.
+\begin{center}
+  \includegraphics[width=\linewidth]{M1/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{preparar.jff}
+  {fita \(1^{m+1}\#1^{n+1}\); cabeça no \fita{1} mais à esquerda.}
+  {fita \(1^{m}\#1^{n}\#1\); cabeça no símbolo mais à esquerda (o \fita{\#} quando \(m = 0\)).}
+  {nenhum.}
+  {apaga o primeiro \fita{1} de \(m\); troca o último \fita{1} de \(n\) por \fita{\#} e escreve \fita{1} logo depois; volta ao início.}
+\bloco{pular\_x.jff}
+  {fita \(X^{i}1^{j}\#\cdots\); cabeça no símbolo mais à esquerda.}
+  {fita inalterada; cabeça no primeiro símbolo que não é \fita{X} (um \fita{1} ou o \fita{\#}).}
+  {lê \fita{X}, mas não escreve.}
+  {anda para a direita enquanto lê \fita{X}.}
+\bloco{somar\_n.jff}
+  {fita \(X^{i}1^{j}\#1^{n}\#1^{r}\); cabeça em uma célula do primeiro argumento.}
+  {fita \(X^{i}1^{j}\#1^{n}\#1^{r+n}\); cabeça no símbolo mais à esquerda.}
+  {\fita{Y} marca um \fita{1} de \(n\) já copiado nesta volta; lê \fita{X}.}
+  {para cada \fita{1} de \(n\), troca por \fita{Y} e escreve um \fita{1} no fim da fita. Depois troca os \fita{Y} de volta por \fita{1} e volta ao início.}
+\bloco{limpar\_args.jff}
+  {fita \(X^{m}\#1^{n}\#1^{r}\); cabeça no primeiro \fita{\#}.}
+  {fita \(1^{r}\); cabeça no \fita{1} mais à esquerda.}
+  {lê \fita{X} e apaga.}
+  {apaga os \fita{X} à esquerda e depois, da esquerda para a direita, o \fita{\#}, os \fita{1} de \(n\) e o segundo \fita{\#}.}
+
+\subsection{Símbolos auxiliares}
+\fita{X}: \fita{1} de \(m\) já usado (apagado por \fita{limpar\_args}).
+\fita{Y}: \fita{1} de \(n\) já copiado na volta atual (desfeito dentro de \fita{somar\_n}).
+
+\subsection{Número de passos}
+\fita{preparar} e \fita{limpar\_args} atravessam a fita um número constante de vezes, então custam \(O(m + n)\).
+O laço chama \fita{somar\_n} \(m\) vezes.
+Na \(j\)-ésima chamada o resultado tem \((j - 1)n + 1\) uns, e cada um dos \(n\) uns do segundo argumento exige ir até o fim do resultado e voltar, cerca de \(2(n + jn)\) passos.
+Somando para \(j = 1, \dots, m\), dá \(\sum_{j} 2n^{2}(j + 1) \approx m^{2}n^{2}\).
+As idas e voltas entre o primeiro argumento e o segundo somam \(O(m(m + n))\).
+O total é \(\Theta(m^{2}n^{2})\) para \(m, n \geq 1\).
+No JFLAP, \(m = n = 5\), \(10\) e \(20\) levam \(1192\), \(13067\) e \(179917\) passos. Ao dobrar os dois fatores, o número de passos é multiplicado por \(11\) e depois por \(13{,}8\), perto dos \(16\) esperados para \(m^{2}n^{2}\).
+
+\section{M2. Divisão inteira}
+\(f \colon \mathbb{N}^{2} \to \mathbb{N}\), \(f(m, n) = \lfloor m/n \rfloor\).
+Fora do domínio quando \(n = 0\): nesse caso a máquina não para.
+
+\subsection{Ideia da fita}
+A entrada é \(1^{m+1}\#1^{n+1}\) e a saída é \(1^{\lfloor m/n \rfloor + 1}\). A máquina conta quantas vezes dá para tirar \(n\) de \(m\).
+\begin{enumerate}
+  \item \fita{preparar} (o mesmo bloco da M1): \(1^{m}\#1^{n}\#1\), com o resultado começando em \(0\).
+  \item \fita{subtrair\_n}: tenta tirar \(n\) uns do começo de \(m\). Se consegue, soma \(1\) ao resultado e a máquina repete.
+        Se \(m\) acaba no meio, a divisão terminou.
+  \item \fita{limpar\_args} (o mesmo bloco da M1): apaga \(\#1^{n}\#\), sobrando o resultado.
+\end{enumerate}
+Na última tentativa, a que falha, \fita{subtrair\_n} apaga os \fita{1} que ainda restavam em \(m\) (o resto da divisão). Por isso \fita{limpar\_args} só precisa apagar \(n\) e os \fita{\#}.
+
+\subsection{Diagrama de blocos}
+\begin{itemize}
+  \item \fita{preparar} \(\xrightarrow{\sim;\sim,S}\) \fita{subtrair\_n};
+  \item \fita{subtrair\_n} \(\xrightarrow{1;1,S}\) \fita{subtrair\_n} e \fita{subtrair\_n} \(\xrightarrow{\#;\#,S}\) \fita{subtrair\_n} (laço: a subtração deu certo);
+  \item \fita{subtrair\_n} \(\xrightarrow{\square;\square,R}\) \fita{limpar\_args} \(\xrightarrow{\sim;\sim,S}\) \fita{fim} (estado final).
+\end{itemize}
+\begin{center}
+  \includegraphics[width=\linewidth]{M2/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{preparar.jff}
+  {fita \(1^{m+1}\#1^{n+1}\); cabeça no \fita{1} mais à esquerda.}
+  {fita \(1^{m}\#1^{n}\#1\); cabeça no símbolo mais à esquerda (o \fita{\#} quando \(m = 0\)).}
+  {nenhum.}
+  {o mesmo da M1.}
+\bloco{subtrair\_n.jff}
+  {fita \(1^{a}\#1^{n}\#1^{r}\) com \(n \geq 1\); cabeça no símbolo mais à esquerda.}
+  {se \(a \geq n\): fita \(1^{a-n}\#1^{n}\#1^{r+1}\), cabeça no símbolo mais à esquerda (\fita{1} ou \fita{\#}). Se \(a < n\): fita \(\#1^{n}\#1^{r}\), cabeça no branco à esquerda do primeiro \fita{\#}.}
+  {\fita{Y} marca um \fita{1} de \(n\) já usado nesta tentativa.}
+  {para cada \fita{1} de \(n\), troca por \fita{Y} e apaga o primeiro \fita{1} de \(m\). Se \(n\) termina, escreve um \fita{1} no fim, desfaz os \fita{Y} e volta ao início. Se \(m\) termina antes, desfaz os \fita{Y} e para no branco à esquerda da fita.}
+\bloco{limpar\_args.jff}
+  {fita \(X^{k}\#1^{n}\#1^{r}\) (aqui \(k = 0\)); cabeça no primeiro \fita{\#}.}
+  {fita \(1^{r}\); cabeça no \fita{1} mais à esquerda.}
+  {lê \fita{X} e apaga.}
+  {o mesmo da M1.}
+
+\subsection{Símbolos auxiliares}
+\fita{Y}: \fita{1} de \(n\) já usado na tentativa atual (desfeito dentro de \fita{subtrair\_n}).
+
+\subsection{Número de passos}
+Seja \(q = \lfloor m/n \rfloor\).
+\fita{subtrair\_n} é chamado \(q + 1\) vezes: \(q\) tentativas que dão certo e uma que falha.
+Em cada tentativa, cada \fita{1} de \(n\) exige ir até a ponta esquerda de \(m\) e voltar, no máximo \(2(m + n + 2)\) passos. Somar \(1\) ao resultado e voltar custa mais \(O(m + n + q)\).
+O total é \(O\big((q + 1) \cdot n \cdot (m + n)\big)\), e como \(qn \leq m\), isso é \(O\big((m + n)^{2}\big)\).
+No JFLAP, \((m, n) = (20, 2)\) leva \(1013\) passos e \((40, 2)\) leva \(3393\). Já \((40, 10)\) leva \(2601\) passos e \((80, 20)\) leva \(9131\). Dobrar a entrada multiplicou o tempo por \(3{,}3\) no primeiro par e por \(3{,}5\) no segundo.
+
+\section{M3. Quadrado de um inteiro}
+\(f \colon \mathbb{Z} \to \mathbb{N}\), \(f(z) = z^{2}\). A função é total.
+
+\subsection{Ideia da fita}
+A entrada é \(\pm 1^{k}\) com \(k = |z|\), e a saída é \(1^{k^{2}+1}\). Como \(z^{2} = |z| \cdot |z|\), a máquina reaproveita a multiplicação da M1:
+\begin{enumerate}
+  \item \fita{modulo}: troca o sinal por \fita{1}, ficando \(1^{k+1}\), que é \(|z|\) codificado como natural;
+  \item \fita{copiar} (o mesmo bloco da F1): \(1^{k+1}\#1^{k+1}\), que é a entrada da M1 para \((|z|, |z|)\);
+  \item \fita{preparar}, \fita{pular\_x}, \fita{somar\_n} e \fita{limpar\_args}, ligados como na M1, calculam o produto.
+\end{enumerate}
+
+\subsection{Diagrama de blocos}
+\begin{itemize}
+  \item \fita{modulo} \(\xrightarrow{\sim;\sim,S}\) \fita{copiar} \(\xrightarrow{\sim;\sim,S}\) \fita{preparar} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x};
+  \item \fita{pular\_x} \(\xrightarrow{1;X,S}\) \fita{somar\_n} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x} (laço);
+  \item \fita{pular\_x} \(\xrightarrow{\#;\#,S}\) \fita{limpar\_args} \(\xrightarrow{\sim;\sim,S}\) \fita{fim} (estado final).
+\end{itemize}
+Da transição que sai de \fita{preparar} em diante, o diagrama é o da M1.
+\begin{center}
+  \includegraphics[width=\linewidth]{M3/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{modulo.jff}
+  {fita \(\pm 1^{k}\); cabeça no sinal.}
+  {fita \(1^{k+1}\); cabeça no \fita{1} mais à esquerda.}
+  {nenhum.}
+  {escreve \fita{1} no lugar do sinal, sem mover a cabeça.}
+\bloco{copiar.jff}
+  {fita \(1^{k}\) com \(k \geq 1\); cabeça no \fita{1} mais à esquerda.}
+  {fita \(1^{k}\#1^{k}\); cabeça no \fita{1} mais à esquerda.}
+  {\fita{X} marca um \fita{1} do original que já foi copiado.}
+  {o mesmo da F1.}
+\bloco{preparar.jff, pular\_x.jff, somar\_n.jff, limpar\_args.jff}
+  {as mesmas da M1.}
+  {as mesmas da M1.}
+  {\fita{X} e \fita{Y}, como na M1.}
+  {os mesmos da M1.}
+
+\subsection{Símbolos auxiliares}
+\fita{X}: dentro de \fita{copiar}, um \fita{1} já copiado; no laço da multiplicação, um \fita{1} do primeiro fator já usado.
+\fita{Y}: \fita{1} do segundo fator já copiado na volta atual.
+Os dois usos de \fita{X} não se misturam: \fita{copiar} desfaz suas marcas antes de \fita{preparar} começar.
+
+\subsection{Número de passos}
+Seja \(k = |z|\).
+\fita{modulo} faz um passo e \fita{copiar} custa \(\Theta(k^{2})\), como na F1.
+A multiplicação roda com \(m = n = k\) e custa \(\Theta(k^{4})\), pela conta da M1.
+O total é \(\Theta(z^{4})\).
+No JFLAP, \(|z| = 5\), \(10\) e \(20\) levam \(1307\), \(13382\) e \(180932\) passos, quase o mesmo que a M1 com \(m = n = |z|\).
 
 \projeto{M4. Logaritmo binário}{%
   \(f \colon \mathbb{N} \to \mathbb{N}\), \(f(n) = \lfloor \log_{2} n \rfloor\).
@@ -73,15 +317,120 @@ O texto de cada máquina entra quando essa função for implementada.
   A saída pode permanecer não irredutível.
 }
 
-\projeto{D1. Mínimo de uma tupla de inteiros}{%
-  \(f \colon \mathbb{N}_{\mathbb{Z}} \to \mathbb{Z}\), \(f(X) = \min(X)\), com \(X\) uma tupla não vazia.
-}
+\section{D1. Mínimo de uma tupla de inteiros}
+\(f \colon \mathbb{N}_{\mathbb{Z}} \to \mathbb{Z}\), \(f(X) = \min(X)\), com \(X\) uma tupla não vazia. A função é total.
 
-\projeto{D2. Projeção em uma tupla de racionais}{%
-  \(f \colon \mathbb{N}_{\mathbb{Q}} \times \mathbb{N} \to \mathbb{Q}\), \(f(X, i) = X_{i}\).
-  O índice começa em \(1\).
-  Fora do domínio quando \(i = 0\) ou \(i\) é maior que o tamanho da tupla.
-}
+\subsection{Ideia da fita}
+A entrada é \(z_{1}\#z_{2}\#\cdots\#z_{k}\), cada \(z_{i}\) com sinal e módulo em unário.
+Um elemento é \emph{vivo} enquanto começa com \fita{+} ou \fita{-}; um elemento \emph{morto} tem todas as células trocadas por \fita{Z}.
+Os \fita{\#} ficam no lugar, então a fita nunca tem buracos e nada precisa ser deslocado.
+
+Invariante: à esquerda da posição de busca existe um único elemento vivo, o candidato \(C\).
+\begin{enumerate}
+  \item \fita{proximo}: acha \(C\) e o próximo elemento vivo \(E\). Se não há \(E\), \(C\) é o mínimo.
+  \item \fita{comparar}: compara \(C\) e \(E\) e marca o sinal do maior (em empate, \(E\)).
+        Sinais diferentes decidem direto. Com sinais iguais, os \fita{1} de \(C\) e \(E\) são emparelhados um a um (marcados com \fita{a}):
+        entre positivos perde o de módulo maior; entre negativos perde o de módulo menor.
+  \item \fita{eliminar}: mata o elemento marcado e devolve os \fita{a} para \fita{1}. Volta ao passo 1.
+  \item \fita{limpar\_mortos}: apaga os mortos e os \fita{\#}, sobrando só o mínimo.
+\end{enumerate}
+
+\subsection{Diagrama de blocos}
+\begin{itemize}
+  \item \fita{proximo} \(\xrightarrow{+;+,S}\) \fita{comparar} e \fita{proximo} \(\xrightarrow{-;-,S}\) \fita{comparar};
+  \item \fita{comparar} \(\xrightarrow{\sim;\sim,S}\) \fita{eliminar} \(\xrightarrow{\sim;\sim,S}\) \fita{proximo} (laço);
+  \item \fita{proximo} \(\xrightarrow{\square;\square,S}\) \fita{limpar\_mortos} \(\xrightarrow{\sim;\sim,S}\) \fita{fim} (estado final).
+\end{itemize}
+\begin{center}
+  \includegraphics[width=\linewidth]{D1/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{proximo.jff}
+  {elementos separados por \fita{\#}, cada um vivo ou morto, com exatamente um vivo antes do próximo vivo; cabeça no símbolo mais à esquerda.}
+  {fita inalterada; cabeça no sinal de \(E\) (segundo elemento vivo) ou, se ele não existe, no branco logo após o fim da fita.}
+  {lê \fita{Z}.}
+  {passa pelos mortos até o sinal de \(C\), atravessa \(C\) e continua até o próximo sinal ou o branco.}
+\bloco{comparar.jff}
+  {cabeça no sinal de \(E\); à esquerda de \(E\) o único elemento vivo é \(C\); não há \fita{a} nem \fita{P}/\fita{M} na fita.}
+  {o sinal do perdedor vira \fita{P} (se era \fita{+}) ou \fita{M} (se era \fita{-}); alguns \fita{1} de \(C\) e \(E\) viram \fita{a}; cabeça no símbolo mais à esquerda.}
+  {\fita{a} (um \fita{1} já emparelhado), \fita{P}, \fita{M}; lê \fita{Z}.}
+  {lê o sinal de \(E\), volta até o sinal de \(C\). Sinais diferentes: o positivo perde. Sinais iguais: vai e volta entre \(C\) e \(E\) marcando um \fita{1} de cada por vez até um deles acabar, e marca o perdedor.}
+\bloco{eliminar.jff}
+  {um único sinal marcado (\fita{P} ou \fita{M}); \fita{a} em alguns lugares; cabeça no símbolo mais à esquerda.}
+  {o elemento marcado vira \fita{Z} em todas as células; todo \fita{a} volta a ser \fita{1}; cabeça no símbolo mais à esquerda.}
+  {escreve \fita{Z}; lê \fita{a}, \fita{P}, \fita{M}.}
+  {uma passada da esquerda para a direita, seguida da volta ao início.}
+\bloco{limpar\_mortos.jff}
+  {exatamente um elemento vivo; o resto são mortos e \fita{\#}; cabeça no branco logo após o fim da fita.}
+  {só o elemento vivo na fita; cabeça no sinal dele. Um \fita{-} sozinho (\(-0\)) vira \fita{+}.}
+  {lê \fita{Z} e apaga.}
+  {anda para a esquerda apagando \fita{Z} e \fita{\#}, pula o elemento vivo, apaga o que sobra à esquerda e volta até o sinal.}
+
+\subsection{Símbolos auxiliares}
+\fita{Z}: célula de elemento morto. \fita{a}: \fita{1} já emparelhado na comparação.
+\fita{P} e \fita{M}: sinal \fita{+} ou \fita{-} do elemento que será eliminado.
+Todos são apagados ou desfeitos antes do estado final.
+
+\subsection{Número de passos}
+Seja \(t\) o número de elementos, \(L\) o tamanho da entrada e \(M\) o maior módulo da tupla.
+O laço roda \(t - 1\) vezes. Em cada volta, \fita{proximo} e \fita{eliminar} atravessam a fita um número constante de vezes, custando \(O(L)\).
+\fita{comparar} faz no máximo \(\min(|C|, |E|) + 1\) idas e voltas entre \(C\) e \(E\), cada uma com até \(2L\) passos, e depois mais \(O(L)\) para marcar o perdedor e voltar ao início, totalizando \(O\big(L(M + 1)\big)\).
+\fita{limpar\_mortos} custa \(O(L)\).
+O total é \(O\big(t \cdot L \cdot (M + 1)\big)\). Como \(t \leq L\) e \(M \leq L\), o pior caso é \(O(L^{3})\).
+No JFLAP, quatro elementos iguais a \(+5\) levam \(963\) passos. Com oito elementos iguais a \(+5\), que dobra \(t\) e \(L\), são \(3987\) passos, cerca de \(4{,}1\) vezes mais, como prevê o produto \(t \cdot L\).
+
+\section{D2. Projeção em uma tupla de racionais}
+\(f \colon \mathbb{N}_{\mathbb{Q}} \times \mathbb{N} \to \mathbb{Q}\), \(f(X, i) = X_{i}\).
+O índice começa em \(1\).
+Fora do domínio quando \(i = 0\) ou \(i\) é maior que o tamanho da tupla.
+
+\subsection{Ideia da fita}
+A entrada é \(q_{1}\#q_{2}\#\cdots\#q_{k}\#1^{i+1}\). O último argumento é o único sem sinal.
+A ideia é jogar fora o primeiro elemento \(i - 1\) vezes. Depois disso \(X_{i}\) é o primeiro elemento da fita.
+\begin{enumerate}
+  \item \fita{tirar\_i}: tira um \fita{1} do índice. Se ainda sobra mais de um \fita{1}, ainda há elemento para descartar.
+  \item \fita{apagar\_primeiro}: apaga \(q_{1}\) e o \fita{\#} dele. Como \(q_{1}\) está na ponta esquerda, a fita não fica com buraco. Volta ao passo 1.
+  \item Quando sobra um único \fita{1}, \fita{tirar\_i} apaga esse \fita{1} também, e \fita{extrair\_primeiro} apaga tudo depois do primeiro elemento.
+\end{enumerate}
+O elemento sai como entrou, sem simplificar a fração.
+
+\subsection{Diagrama de blocos}
+\begin{itemize}
+  \item \fita{tirar\_i} \(\xrightarrow{+;+,S}\) \fita{apagar\_primeiro} e \fita{tirar\_i} \(\xrightarrow{-;-,S}\) \fita{apagar\_primeiro};
+  \item \fita{apagar\_primeiro} \(\xrightarrow{\sim;\sim,S}\) \fita{tirar\_i} (laço);
+  \item \fita{tirar\_i} \(\xrightarrow{\#;\#,S}\) \fita{extrair\_primeiro} \(\xrightarrow{\sim;\sim,S}\) \fita{fim} (estado final).
+\end{itemize}
+\begin{center}
+  \includegraphics[width=0.9\linewidth]{D2/principal.png}
+\end{center}
+
+\subsection{Especificação dos blocos}
+\bloco{tirar\_i.jff}
+  {fita \(q_{j}\#\cdots\#q_{k}\#1^{c}\) com \(c \geq 2\); cabeça no símbolo mais à esquerda.}
+  {se \(c \geq 3\): fita \(q_{j}\#\cdots\#q_{k}\#1^{c-1}\), cabeça no símbolo mais à esquerda (o sinal de \(q_{j}\)). Se \(c = 2\): fita \(q_{j}\#\cdots\#q_{k}\#\), cabeça no último \fita{\#}.}
+  {nenhum.}
+  {apaga o último \fita{1} e olha as duas células à esquerda para saber se sobrou um \fita{1} só.}
+\bloco{apagar\_primeiro.jff}
+  {fita \(q_{j}\#\text{resto}\); cabeça no sinal de \(q_{j}\).}
+  {fita \(\text{resto}\); cabeça no primeiro símbolo dele.}
+  {nenhum.}
+  {apaga para a direita até apagar o primeiro \fita{\#}.}
+\bloco{extrair\_primeiro.jff}
+  {fita \(q_{j}\#\cdots\#q_{k}\#\); cabeça no último \fita{\#}.}
+  {fita \(q_{j}\); cabeça no sinal dele.}
+  {nenhum.}
+  {volta ao início, atravessa \(q_{j}\), apaga do \fita{\#} seguinte até o fim da fita e volta ao sinal de \(q_{j}\).}
+
+\subsection{Símbolos auxiliares}
+Nenhum: a máquina só apaga células, sem marcar nada.
+
+\subsection{Número de passos}
+Seja \(L\) o tamanho da entrada.
+O laço roda \(i - 1\) vezes. Em cada volta, \fita{tirar\_i} vai ao fim da fita e volta, no máximo \(2L\) passos, e \fita{apagar\_primeiro} atravessa só o elemento apagado.
+A última chamada de \fita{tirar\_i} e o \fita{extrair\_primeiro} custam \(O(L)\).
+O total é \(O(i \cdot L)\). Como \(i\) não passa do tamanho da tupla, que é menor que \(L\), o pior caso é \(O(L^{2})\).
+No JFLAP, a tupla com quatro elementos \(+1/1\) e \(i = 4\) leva \(173\) passos. Com oito elementos e \(i = 8\), leva \(529\).
 
 \projeto{D3. Soma de uma tupla de racionais}{%
   \(f \colon \mathbb{N}_{\mathbb{Q}} \to \mathbb{Q}\), soma dos elementos de uma tupla não vazia.
