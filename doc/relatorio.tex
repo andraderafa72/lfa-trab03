@@ -2,6 +2,7 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[brazilian]{babel}
 \usepackage{amsmath,amssymb}
 \usepackage[margin=2.5cm]{geometry}
@@ -35,12 +36,40 @@ Linguagens Formais e Autômatos --- DIM0606}
 }
 \newcommand{\fita}[1]{\texttt{#1}}
 \newcommand{\branco}{\ensuremath{\square}}
+\setlength{\emergencystretch}{3em}
 
 \begin{document}
 \maketitle
 
 Relatório do trabalho prático de DIM0606.
 Cada seção abaixo corresponde a uma das quatorze funções: F1 a F5, M1 a M5 e D1 a D4.
+
+\section*{Convenções}
+As máquinas são determinísticas, têm uma única fita e foram feitas no JFLAP 7.1.
+A cabeça começa no símbolo mais à esquerda da entrada.
+No estado final a fita tem só o resultado, e a cabeça está no primeiro símbolo dele.
+
+\paragraph{Codificação.}
+\begin{itemize}
+  \item Naturais: \(n\) é \(1^{n+1}\), então \(0\) é \fita{1} e \(2\) é \fita{111}.
+  \item Inteiros: o sinal e depois \(|z|\) uns, então \(0\) é \fita{+} e \(-2\) é \fita{-11}.
+  \item Racionais: o sinal, \(|p|\) uns, a barra e \(q \geq 1\) uns, então \(-3/2\) é \fita{-111/11}. O zero tem sinal \fita{+} e numerador vazio.
+  \item Os argumentos e os elementos de uma tupla são separados por \fita{\#}. \(N_{A}\) é o conjunto das tuplas não vazias de elementos de \(A\).
+  \item Na D4 as duas tuplas são separadas por \fita{\#\#}. O enunciado não fixa esse separador, e com um \fita{\#} só não daria para saber onde a primeira tupla acaba.
+\end{itemize}
+
+\paragraph{Diagramas.}
+Uma transição \(a;b,S\) lê \(a\), escreve \(b\) e deixa a cabeça parada; com \(R\) ou \(L\) ela anda para a direita ou para a esquerda.
+O \fita{\textasciitilde} casa com qualquer símbolo e, na escrita, mantém o que estava na célula.
+Quando o mesmo bloco aparece mais de uma vez no diagrama, as cópias levam um número no nome: \fita{preparar2} é outra cópia de \fita{preparar.jff}.
+
+\paragraph{Fora do domínio.}
+F5, M2, M4 e D2 são parciais. Nas entradas fora do domínio essas máquinas entram em laço e não param.
+As outras dez funções são totais.
+
+\paragraph{Multiple Run.}
+O JFLAP pergunta se deve continuar quando uma execução chega a 500 passos, e pergunta de novo cada vez que esse limite dobra.
+A M5, a D3 e a D4 passam de 500 passos mesmo com entradas pequenas. Basta confirmar: responder que não cancela a execução.
 
 \section{F1. Sucessor ímpar do dobro}
 \(f \colon \mathbb{N} \to \mathbb{N}\), \(f(n) = 2n + 1\).
@@ -566,12 +595,14 @@ No laço da M1, \fita{X} e \fita{Y} são os mesmos da M1 e somem antes de o bloc
 As duas multiplicações custam \(\Theta(a^{2}c^{2})\) e \(\Theta(b^{2}d^{2})\), pela conta da M1.
 \fita{extrair} copia quatro trechos unários e custa \(O((a+b+c+d)^{2})\).
 \fita{guardar} copia o par de denominadores e puxa um resultado de comprimento \(ac\), então custa \(O((b + d + ac)^{2})\).
-O total é \(\Theta(a^{2}c^{2} + b^{2}d^{2})\).
+Como \(b, d \geq 1\), os termos \(b^{2}\) e \(d^{2}\) cabem em \(b^{2}d^{2}\), e o total é \(\Theta(a^{2}c^{2} + b^{2}d^{2} + a^{2} + c^{2})\).
+Os termos \(a^{2}\) e \(c^{2}\) vêm de \fita{extrair} e só fazem diferença quando o outro numerador é \(0\). Com os dois positivos, sobra \(\Theta(a^{2}c^{2} + b^{2}d^{2})\).
 No JFLAP, as duas frações iguais a \(k/k\) com \(k = 1\), \(2\), \(4\), \(8\) e \(16\) levam \(1989\), \(3835\), \(10923\), \(49099\) e \(345099\) passos.
 Cada vez que \(k\) dobra, o número de passos é multiplicado por \(1{,}9\), depois \(2{,}8\), depois \(4{,}5\) e depois \(7{,}0\). A razão sobe em direção a \(16\), que é o fator de \(k^{4}\).
+Já \(a/1\) vezes \(0/1\), com \(a = 20\), \(40\) e \(80\), leva \(9790\), \(26130\) e \(82810\) passos, um crescimento quadrático em \(a\).
 
 \section{D1. Mínimo de uma tupla de inteiros}
-\(f \colon \mathbb{N}_{\mathbb{Z}} \to \mathbb{Z}\), \(f(X) = \min(X)\), com \(X\) uma tupla não vazia. A função é total.
+\(f \colon N_{\mathbb{Z}} \to \mathbb{Z}\), \(f(X) = \min(X)\), com \(X\) uma tupla não vazia. A função é total.
 
 \subsection{Ideia da fita}
 A entrada é \(z_{1}\#z_{2}\#\cdots\#z_{k}\), cada \(z_{i}\) com sinal e módulo em unário.
@@ -634,9 +665,9 @@ O total é \(O\big(t \cdot L \cdot (M + 1)\big)\). Como \(t \leq L\) e \(M \leq 
 No JFLAP, quatro elementos iguais a \(+5\) levam \(963\) passos. Com oito elementos iguais a \(+5\), que dobra \(t\) e \(L\), são \(3987\) passos, cerca de \(4{,}1\) vezes mais, como prevê o produto \(t \cdot L\).
 
 \section{D2. Projeção em uma tupla de racionais}
-\(f \colon \mathbb{N}_{\mathbb{Q}} \times \mathbb{N} \to \mathbb{Q}\), \(f(X, i) = X_{i}\).
+\(f \colon N_{\mathbb{Q}} \times \mathbb{N} \to \mathbb{Q}\), \(f(X, i) = X_{i}\).
 O índice começa em \(1\).
-Fora do domínio quando \(i = 0\) ou \(i\) é maior que o tamanho da tupla.
+Fora do domínio quando \(i = 0\) ou \(i\) é maior que o tamanho da tupla: nesses casos a máquina não para.
 
 \subsection{Ideia da fita}
 A entrada é \(q_{1}\#q_{2}\#\cdots\#q_{k}\#1^{i+1}\). O último argumento é o único sem sinal.
@@ -660,10 +691,10 @@ O elemento sai como entrou, sem simplificar a fração.
 
 \subsection{Especificação dos blocos}
 \bloco{tirar\_i.jff}
-  {fita \(q_{j}\#\cdots\#q_{k}\#1^{c}\) com \(c \geq 2\); cabeça no símbolo mais à esquerda.}
-  {se \(c \geq 3\): fita \(q_{j}\#\cdots\#q_{k}\#1^{c-1}\), cabeça no símbolo mais à esquerda (o sinal de \(q_{j}\)). Se \(c = 2\): fita \(q_{j}\#\cdots\#q_{k}\#\), cabeça no último \fita{\#}.}
+  {fita \(q_{j}\#\cdots\#q_{k}\#1^{c}\), ou só \(1^{c}\) se os elementos já acabaram, com \(c \geq 1\); cabeça no símbolo mais à esquerda.}
+  {se \(c \geq 3\): fita \(q_{j}\#\cdots\#q_{k}\#1^{c-1}\), cabeça no símbolo mais à esquerda (o sinal de \(q_{j}\)). Se \(c = 2\): fita \(q_{j}\#\cdots\#q_{k}\#\), cabeça no último \fita{\#}. Se \(c = 1\) (índice \(0\)) ou se não há mais elementos (índice maior que a tupla): a máquina não para.}
   {nenhum.}
-  {apaga o último \fita{1} e olha as duas células à esquerda para saber se sobrou um \fita{1} só.}
+  {se a fita já começa com \fita{1}, fica reescrevendo essa célula sem sair do lugar. Senão apaga o último \fita{1} e olha as duas células à esquerda para saber se sobrou um \fita{1} só. Se não sobrou nenhum, fica reescrevendo o \fita{\#} do mesmo jeito.}
 \bloco{apagar\_primeiro.jff}
   {fita \(q_{j}\#\text{resto}\); cabeça no sinal de \(q_{j}\).}
   {fita \(\text{resto}\); cabeça no primeiro símbolo dele.}
@@ -686,7 +717,7 @@ O total é \(O(i \cdot L)\). Como \(i\) não passa do tamanho da tupla, que é m
 No JFLAP, a tupla com quatro elementos \(+1/1\) e \(i = 4\) leva \(173\) passos. Com oito elementos e \(i = 8\), leva \(529\).
 
 \section{D3. Soma de uma tupla de racionais}
-\(f \colon \mathbb{N}_{\mathbb{Q}} \to \mathbb{Q}\), soma dos elementos de uma tupla não vazia.
+\(f \colon N_{\mathbb{Q}} \to \mathbb{Q}\), soma dos elementos de uma tupla não vazia.
 A função é total. A saída pode permanecer não irredutível.
 O zero sai com sinal \fita{+} e numerador vazio, e o denominador é o produto dos denominadores daquela soma: \(1/2 + (-1/2)\) é \fita{+/1111}.
 
@@ -701,7 +732,7 @@ O sinal de \(ad\) é o da primeira fração e o de \(cb\) é o da segunda. Módu
         \(1^{a+1}\#1^{d+1}\), depois \(1^{c+1}\#1^{b+1}\), depois \(1^{b+1}\#1^{d+1}\).
         Numerador vazio entra como o natural \(0\), um único \fita{1}.
   \item Três passagens da M1, da direita para a esquerda. A parede fica colada no primeiro \fita{1} e \fita{preparar} abre o branco que segura a varredura, como na M5.
-        Entre as duas primeiras, \fita{estacionar} tira o \fita{1} do \(+1\) e leva para o fim o par que ainda contém \fita{\#}, atrás de uma parede nova.
+        Depois da primeira e depois da segunda, \fita{estacionar} tira o \fita{1} do \(+1\) e leva para o fim o próximo par que ainda contém \fita{\#}, atrás de uma parede nova.
         Um resultado de um único \fita{1} vira região vazia, duas paredes coladas.
         No fim: \(\text{cauda}\,|\,P_{1}P_{2}\,|\,1^{bd}\,|\,1^{|c|b}\,|\,1^{|a|d}\).
   \item \fita{aparar} só tira o \(+1\) da terceira multiplicação e devolve a cabeça a \(P_{1}\).
@@ -715,12 +746,13 @@ O sinal de \(ad\) é o da primeira fração e o de \(cb\) é o da segunda. Módu
   \item \fita{conta} \(\xrightarrow{+;+,S}\) \fita{fim} e \fita{conta} \(\xrightarrow{-;-,S}\) \fita{fim};
   \item \fita{conta} \(\xrightarrow{\#;\#,S}\) \fita{isolar} \(\xrightarrow{\sim;\sim,S}\) \fita{decompor} \(\xrightarrow{\sim;\sim,S}\) \fita{preparar};
   \item \fita{preparar} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x} \(\xrightarrow{1;X,S}\) \fita{somar\_n} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x};
-  \item \fita{pular\_x} \(\xrightarrow{\#;\#,S}\) \fita{limpar\_args} \(\xrightarrow{\sim;\sim,S}\) \fita{est};
-  \item a segunda passagem repete os mesmos quatro arquivos (\fita{preparar2}, \fita{pular\_x2}, \fita{somar\_n2}, \fita{limpar2}) e volta a \fita{est};
+  \item \fita{pular\_x} \(\xrightarrow{\#;\#,S}\) \fita{limpar} \(\xrightarrow{\sim;\sim,S}\) \fita{est} \(\xrightarrow{\sim;\sim,S}\) \fita{preparar2};
+  \item a segunda passagem (\fita{preparar2}, \fita{pular\_x2}, \fita{somar\_n2}, \fita{limpar2}) é ligada como a primeira e termina em \fita{est2} \(\xrightarrow{\sim;\sim,S}\) \fita{preparar3};
   \item a terceira (\fita{preparar3}, \fita{pular\_x3}, \fita{somar\_n3}, \fita{limpar3}) segue para \fita{aparar} \(\xrightarrow{\sim;\sim,S}\) \fita{somar} \(\xrightarrow{\sim;\sim,S}\) \fita{repor} \(\xrightarrow{\sim;\sim,S}\) \fita{conta}.
 \end{itemize}
+Dois nomes foram abreviados no desenho: \fita{est} e \fita{est2} são o bloco \fita{estacionar.jff}, e \fita{limpar}, \fita{limpar2} e \fita{limpar3} são o \fita{limpar\_args.jff} da M1.
 \begin{center}
-  \includegraphics[width=\linewidth]{D3/principal.png}
+  \includegraphics[width=0.9\linewidth]{D3/principal.png}
 \end{center}
 
 \subsection{Especificação dos blocos}
@@ -752,12 +784,12 @@ O sinal de \(ad\) é o da primeira fração e o de \(cb\) é o da segunda. Módu
 \bloco{aparar.jff}
   {a terceira multiplicação já limpa, cabeça no primeiro \fita{1} de \(1^{mn+1}\).}
   {o \(+1\) foi tirado; cabeça no sinal \(P_{1}\).}
-  {nenhum.}
+  {\fita{A} marca o primeiro \fita{1} do resultado enquanto o buraco é fechado.}
   {fecha o buraco, apaga um \fita{1} e volta ao primeiro sinal depois da parede da esquerda.}
 \bloco{somar.jff}
   {fita \(\text{cauda}\,|\,P_{1}P_{2}\,|\,1^{bd}\,|\,1^{|c|b}\,|\,1^{|a|d}\); cabeça em \(P_{1}\). Um produto cruzado pode ser a região vazia.}
   {fita \(\text{cauda}\,|\,S\,1^{\mathrm{mag}}/1^{bd}\); cabeça na parede. Magnitude vazia sai \fita{|+/}\(1^{bd}\).}
-  {\fita{X} marca o denominador já copiado; \fita{c} é essa cópia.}
+  {\fita{Y} é a célula do denominador em cópia; \fita{X} é a célula já copiada; \fita{c} é essa cópia.}
   {sinais iguais apagam a parede entre os dois produtos. Sinais diferentes apagam um \fita{1} de cada lado até um lado acabar; o sinal é o do lado que sobrou, ou \fita{+} se os dois acabam. O denominador vai para o fim e a barra entra na frente dele.}
 \bloco{repor.jff}
   {fita \(\text{cauda}\,|\,S\,1^{\mathrm{mag}}/1^{bd}\), ou só a fração com a parede na frente; cabeça na parede.}
@@ -771,7 +803,8 @@ O sinal de \(ad\) é o da primeira fração e o de \(cb\) é o da segunda. Módu
 \fita{Y}: célula que está sendo copiada. \fita{X}: célula cuja cópia já foi para o fim.
 \fita{=}: fim do par original enquanto \fita{decompor} emite os naturais.
 \fita{q} e \fita{r}: os dois sinais, enquanto o corpo é apagado. \fita{Z}: corpo a apagar.
-\fita{A} e \fita{B}: as duas paredes do par que \fita{estacionar} muda de lugar.
+\fita{A} e \fita{B}: as duas paredes do par que \fita{estacionar} muda de lugar. Em \fita{aparar}, \fita{A} é o primeiro \fita{1} do resultado.
+\fita{W}: a parede que \fita{repor} vai tirar.
 No laço da M1, \fita{X} e \fita{Y} são os da M1 e somem antes de o bloco devolver a cabeça.
 
 \subsection{Número de passos}
@@ -781,9 +814,20 @@ No JFLAP, \fita{+1/1} sozinho leva \(12\) passos. Duas, três e quatro cópias d
 \fita{+1/1\#+1/1}, \fita{+11/1\#+11/1} e \fita{+1111/1\#+1111/1} levam \(3968\), \(5348\) e \(8720\) passos.
 \fita{+1/11\#+1/111} leva \(7864\) e \fita{+1/11\#-1/11} leva \(6274\).
 
+Para o total, seja \(L\) o tamanho da entrada, com frações \(a_{i}/b_{i}\), e sejam
+\[
+  D = \prod_{i=1}^{t} b_{i}, \qquad S = \sum_{i=1}^{t} |a_{i}| \prod_{k \neq i} b_{k}.
+\]
+Em toda volta o denominador acumulado é no máximo \(D\), e o numerador acumulado e os produtos cruzados são no máximo \(S\), porque todo \(b_{k} \geq 1\).
+Então a fita nunca passa de \(O(S + D + L)\) células.
+As multiplicações e as cópias de uma volta são, no máximo, quadráticas nesse tamanho, e o total é \(O\big(t\,(S + D + L)^{2}\big)\).
+Como \(b \leq 2^{b}\), temos \(D \leq 2^{L}\) e \(S \leq t\,2^{L}\), ou seja, o número de passos é no máximo \(2^{O(L)}\).
+O crescimento exponencial não dá para evitar com essa codificação: somando \(t\) frações iguais a \(1/2\), \(L\) cresce de forma linear em \(t\), mas só o denominador da saída já tem \(2^{t}\) uns para escrever.
+No JFLAP, duas, três, quatro e cinco cópias de \fita{+1/11} levam \(6310\), \(21016\), \(64210\) e \(221418\) passos, mais que o triplo a cada fração nova.
+
 
 \section{D4. Soma do produto de duas tuplas de inteiros}
-\(f \colon \mathbb{N}_{\mathbb{Z}} \times \mathbb{N}_{\mathbb{Z}} \to \mathbb{Z}\),
+\(f \colon N_{\mathbb{Z}} \times N_{\mathbb{Z}} \to \mathbb{Z}\),
 produto dos elementos de \(X\) somado ao produto dos elementos de \(Y\).
 As duas tuplas são não vazias. A função é total.
 Na fita, \fita{\#\#} separa as tuplas e \fita{\#} continua separando os elementos.
@@ -819,6 +863,7 @@ O acumulador começa sendo o primeiro elemento. Cada volta olha só o que vem de
   \item \fita{pular\_x} \(\xrightarrow{1;X,S}\) \fita{somar\_n} \(\xrightarrow{\sim;\sim,S}\) \fita{pular\_x};
   \item \fita{pular\_x} \(\xrightarrow{\#;\#,S}\) \fita{limpar} \(\xrightarrow{\sim;\sim,S}\) \fita{fmt} \(\xrightarrow{\sim;\sim,S}\) \fita{repor} \(\xrightarrow{\sim;\sim,S}\) \fita{seguir}.
 \end{itemize}
+Três nomes foram abreviados no desenho: \fita{prep} é o bloco \fita{preparar\_mult.jff}, \fita{fmt} é o \fita{formatar\_int.jff} e \fita{limpar} é o \fita{limpar\_args.jff} da M1.
 \begin{center}
   \includegraphics[width=\linewidth]{D4/principal.png}
 \end{center}
@@ -863,7 +908,12 @@ O acumulador começa sendo o primeiro elemento. Cada volta olha só o que vem de
 \subsection{Símbolos auxiliares}
 \fita{|}: parede. Separa o produto já fechado do que ainda vai ser multiplicado, e também o sufixo estacionado do par ativo. \fita{estacionar} escreve a primeira. \fita{repor} e \fita{somar} apagam as que sobram.
 \fita{X} e \fita{Y} na multiplicação são os da M1.
-Dentro de \fita{prep}, \fita{fmt} e \fita{repor}, as marcas da cópia somem antes de o bloco devolver a cabeça.
+As outras marcas só existem dentro de um bloco e somem antes de ele devolver a cabeça:
+\begin{itemize}
+  \item em \fita{prep}, \fita{Y} é a célula em cópia e \fita{X} a já copiada; \fita{a}, \fita{b}, \fita{c} e \fita{d} são a cópia de \fita{+}, \fita{-}, \fita{1} e \fita{\#}; \fita{=} separa o par dos naturais; \fita{Z} e \fita{Q} marcam o par que será apagado quando um fator é zero. Esse \fita{Q} é um símbolo da fita, diferente do \(Q\) que indica o sinal do produto nas especificações;
+  \item em \fita{fmt}, \fita{A} é o primeiro \fita{1} do resultado e \fita{q} guarda o lugar do sinal;
+  \item em \fita{repor}, \fita{W} é a parede que vai sair, \fita{Y} é a célula em cópia, \fita{C} é a já copiada e \fita{q} guarda o lugar do sinal.
+\end{itemize}
 
 \subsection{Número de passos}
 Cada produto de módulos \(m\) e \(n\) custa \(\Theta(m^{2}n^{2})\), pela conta da M1.
@@ -871,5 +921,16 @@ Estacionar o sufixo e recolocá-lo custa \(O((m + n + s)^{2})\), em que \(s\) é
 Uma tupla de \(t\) elementos faz \(t - 1\) produtos, e os módulos crescem com a multiplicação.
 No JFLAP, o produto \(k \cdot k\) somado a zero, com \(k = 1\), \(2\), \(4\) e \(8\), leva \(1080\), \(1875\), \(4833\) e \(20421\) passos.
 Cada vez que \(k\) dobra, o número de passos é multiplicado por \(1{,}7\), depois \(2{,}6\) e depois \(4{,}2\). A razão sobe em direção a \(16\).
+
+Para o total, seja \(L\) o tamanho da entrada, \(t\) o número de elementos das duas tuplas juntas e
+\[
+  P = \prod_{i} \max(1, |x_{i}|) + \prod_{j} \max(1, |y_{j}|).
+\]
+Nenhum produto parcial passa de \(P\), então a fita nunca passa de \(O(P + L)\) células.
+Cada multiplicação, com as cópias em volta dela, é no máximo quadrática nesse tamanho, e a soma final também.
+O total é \(O\big(t\,(P + L)^{2}\big)\).
+Como \(k \leq 2^{k}\), temos \(P \leq 2 \cdot 2^{L}\), ou seja, o número de passos é no máximo \(2^{O(L)}\).
+Como na D3, o crescimento exponencial vem da própria saída: o produto de \(t\) elementos iguais a \(2\) tem \(2^{t}\) uns.
+No JFLAP, o produto de dois, três, quatro, cinco e seis elementos \fita{+11}, somado a zero, leva \(1875\), \(5379\), \(12731\), \(30211\) e \(78827\) passos.
 
 \end{document}

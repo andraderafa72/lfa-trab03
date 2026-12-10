@@ -4,109 +4,109 @@
 		<!--The list of states.-->
 		<block id="0" name="conta">
 			<tag>conta</tag>
-			<x>60.0</x>
-			<y>80.0</y>
+			<x>100.0</x>
+			<y>230.0</y>
 			<initial/>
 		</block>
 		<block id="1" name="isolar">
 			<tag>isolar</tag>
-			<x>60.0</x>
-			<y>280.0</y>
+			<x>280.0</x>
+			<y>100.0</y>
 		</block>
 		<block id="2" name="decompor">
 			<tag>decompor</tag>
-			<x>280.0</x>
-			<y>280.0</y>
+			<x>460.0</x>
+			<y>100.0</y>
 		</block>
 		<block id="3" name="preparar">
 			<tag>preparar</tag>
-			<x>500.0</x>
-			<y>80.0</y>
+			<x>280.0</x>
+			<y>230.0</y>
 		</block>
 		<block id="4" name="pular_x">
 			<tag>pular_x</tag>
-			<x>720.0</x>
-			<y>80.0</y>
+			<x>460.0</x>
+			<y>230.0</y>
 		</block>
 		<block id="5" name="somar_n">
 			<tag>somar_n</tag>
-			<x>720.0</x>
-			<y>280.0</y>
+			<x>460.0</x>
+			<y>350.0</y>
 		</block>
 		<block id="6" name="limpar">
 			<tag>limpar_args</tag>
-			<x>940.0</x>
-			<y>80.0</y>
+			<x>640.0</x>
+			<y>230.0</y>
 		</block>
 		<block id="7" name="est">
 			<tag>estacionar</tag>
-			<x>1160.0</x>
-			<y>80.0</y>
+			<x>820.0</x>
+			<y>230.0</y>
 		</block>
 		<block id="8" name="preparar2">
 			<tag>preparar</tag>
-			<x>1380.0</x>
-			<y>80.0</y>
+			<x>820.0</x>
+			<y>440.0</y>
 		</block>
 		<block id="9" name="pular_x2">
 			<tag>pular_x</tag>
-			<x>1600.0</x>
-			<y>80.0</y>
+			<x>640.0</x>
+			<y>440.0</y>
 		</block>
 		<block id="10" name="somar_n2">
 			<tag>somar_n</tag>
-			<x>1600.0</x>
-			<y>280.0</y>
+			<x>640.0</x>
+			<y>560.0</y>
 		</block>
 		<block id="11" name="limpar2">
 			<tag>limpar_args</tag>
-			<x>1820.0</x>
-			<y>80.0</y>
+			<x>460.0</x>
+			<y>440.0</y>
 		</block>
 		<block id="12" name="est2">
 			<tag>estacionar</tag>
-			<x>2040.0</x>
-			<y>80.0</y>
+			<x>280.0</x>
+			<y>440.0</y>
 		</block>
 		<block id="13" name="preparar3">
 			<tag>preparar</tag>
-			<x>2260.0</x>
-			<y>80.0</y>
+			<x>280.0</x>
+			<y>650.0</y>
 		</block>
 		<block id="14" name="pular_x3">
 			<tag>pular_x</tag>
-			<x>2480.0</x>
-			<y>80.0</y>
+			<x>460.0</x>
+			<y>650.0</y>
 		</block>
 		<block id="15" name="somar_n3">
 			<tag>somar_n</tag>
-			<x>2480.0</x>
-			<y>280.0</y>
+			<x>460.0</x>
+			<y>770.0</y>
 		</block>
 		<block id="16" name="limpar3">
 			<tag>limpar_args</tag>
-			<x>2700.0</x>
-			<y>80.0</y>
+			<x>640.0</x>
+			<y>650.0</y>
 		</block>
 		<block id="17" name="aparar">
 			<tag>aparar</tag>
-			<x>2700.0</x>
-			<y>280.0</y>
+			<x>820.0</x>
+			<y>650.0</y>
 		</block>
 		<block id="18" name="somar">
 			<tag>somar</tag>
-			<x>2480.0</x>
-			<y>460.0</y>
+			<x>820.0</x>
+			<y>860.0</y>
 		</block>
 		<block id="19" name="repor">
 			<tag>repor</tag>
-			<x>2260.0</x>
-			<y>460.0</y>
+			<x>100.0</x>
+			<y>860.0</y>
 		</block>
 		<block id="20" name="fim">
 			<tag>Machine20</tag>
-			<x>280.0</x>
-			<y>80.0</y>
+			<x>100.0</x>
+			<y>100.0</y>
 			<final/>
 		</block>
 		<!--The list of transitions.-->
